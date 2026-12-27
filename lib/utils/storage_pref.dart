@@ -715,7 +715,9 @@ abstract final class Pref {
   static BarHideType get barHideType =>
       BarHideType.values[_setting.get(
         SettingBoxKey.barHideType,
-        defaultValue: BarHideType.sync.index,
+        defaultValue:
+            (PlatformUtils.isMobile ? BarHideType.instant : BarHideType.sync)
+                .index,
       )];
 
   static bool get enableSearchWord =>

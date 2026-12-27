@@ -13,6 +13,8 @@ import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoSlidingSegmentedControl;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -37,7 +39,6 @@ class _LoginPageState extends State<LoginPage> {
   // 二维码生成时间
   bool showPassword = false;
   GlobalKey globalKey = GlobalKey();
-  late bool isPortrait;
   late ThemeData theme;
 
   @override
@@ -51,7 +52,6 @@ class _LoginPageState extends State<LoginPage> {
     super.didChangeDependencies();
     _loginPageCtr.didChangeDependencies(context);
     theme = Theme.of(context);
-    isPortrait = MediaQuery.isPortraitOf(context);
   }
 
   Widget loginByQRCode() {
@@ -535,64 +535,14 @@ class _LoginPageState extends State<LoginPage> {
           icon: const Icon(Icons.close_outlined),
           onPressed: Get.back,
         ),
-        title: Row(
-          children: [
-            const Text('登录'),
-            if (!isPortrait)
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: TabBar(
-                    isScrollable: true,
-                    dividerHeight: 0,
-                    tabs: const [
-                      Tab(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [Icon(Icons.password), Text(' 密码')],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [Icon(Icons.sms_outlined), Text(' 短信')],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [Icon(Icons.qr_code), Text(' 扫码')],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.cookie_outlined),
-                            Text(' Cookie'),
-                          ],
-                        ),
-                      ),
-                    ],
-                    controller: _loginPageCtr.tabController,
-                  ),
-                ),
-              ),
-          ],
-        ),
+        title: const Text('登录'),
       ),
       body: Column(
         children: [
-          if (isPortrait)
-            TabBar(
-              tabs: const [
-                Tab(icon: Icon(Icons.password), text: '密码'),
-                Tab(icon: Icon(Icons.sms_outlined), text: '短信'),
-                Tab(icon: Icon(Icons.qr_code), text: '扫码'),
-                Tab(icon: Icon(Icons.cookie_outlined), text: 'Cookie'),
-              ],
-              controller: _loginPageCtr.tabController,
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: loginTypeSlider(),
+          ),
           Expanded(
             child: NotificationListener<ScrollStartNotification>(
               onNotification: (notification) {
@@ -615,6 +565,31 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 登录方式滑块，跟随左右滑动切换
+  Widget loginTypeSlider() {
+    final controller = _loginPageCtr.tabController;
+    return SizedBox(
+      width: double.infinity,
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) => CupertinoSlidingSegmentedControl<int>(
+          groupValue: controller.index,
+          onValueChanged: (value) {
+            if (value != null) {
+              controller.animateTo(value);
+            }
+          },
+          children: const {
+            0: Text('密码'),
+            1: Text('短信'),
+            2: Text('扫码'),
+            3: Text('Cookie'),
+          },
+        ),
       ),
     );
   }

@@ -130,3 +130,65 @@ index 0000000..b5aeb32
 +    ),
 +  );
 +}
+diff --git a/lib/src/popup_menu.dart b/lib/src/popup_menu.dart
+index a1d71f2..7941733 100644
+--- a/lib/src/popup_menu.dart
++++ b/lib/src/popup_menu.dart
+@@ -19,6 +19,7 @@ import 'colors.dart';
+ import 'constants.dart';
+ import 'debug.dart';
+ import 'divider.dart';
++import 'glass_surface.dart';
+ import 'icon_button.dart';
+ import 'icons.dart';
+ import 'ink_well.dart';
+@@ -799,12 +800,14 @@ class _PopupMenuState<T> extends State<_PopupMenu<T>> {
+       builder: (BuildContext context, Widget? child) {
+         return FadeTransition(
+           opacity: opacity.animate(widget.route.animation!),
+-          child: Material(
+-            shape: widget.route.shape ?? popupMenuTheme.shape ?? defaults.shape,
+-            color: widget.route.color ?? popupMenuTheme.color ?? defaults.color,
++          child: _glassMenu(
++            context,
++            (ShapeBorder? shape, Color? color, double? elevation) => Material(
++            shape: shape,
++            color: color,
+             clipBehavior: widget.clipBehavior,
+             type: MaterialType.card,
+-            elevation: widget.route.elevation ?? popupMenuTheme.elevation ?? defaults.elevation!,
++            elevation: elevation!,
+             shadowColor:
+                 widget.route.shadowColor ?? popupMenuTheme.shadowColor ?? defaults.shadowColor,
+             surfaceTintColor:
+@@ -818,11 +821,30 @@ class _PopupMenuState<T> extends State<_PopupMenu<T>> {
+               child: child,
+             ),
+           ),
++          ),
+         );
+       },
+       child: child,
+     );
+   }
++
++  Widget _glassMenu(
++    BuildContext context,
++    Widget Function(ShapeBorder? shape, Color? color, double? elevation) builder,
++  ) {
++    final PopupMenuThemeData theme = PopupMenuTheme.of(context);
++    final PopupMenuThemeData defaults = Theme.of(context).useMaterial3
++        ? _PopupMenuDefaultsM3(context)
++        : _PopupMenuDefaultsM2(context);
++    final ShapeBorder? shape = widget.route.shape ?? theme.shape ?? defaults.shape;
++    final Color? color = widget.route.color ?? theme.color ?? defaults.color;
++    final double elevation = widget.route.elevation ?? theme.elevation ?? defaults.elevation!;
++    if (!useGlass(color)) {
++      return builder(shape, color, elevation);
++    }
++    final ShapeBorder glassShape = shape ?? const RoundedRectangleBorder();
++    return glassSurface(shape: glassShape, child: builder(glassShape, glassTint(color!), 0));
++  }
+ }
+ 
+ // Positioning of the menu on the screen.

@@ -980,16 +980,23 @@ class LoginPageController extends GetxController
     SmartDialog.showToast('登录成功');
   }
 
-  /// 在当前页面上弹出登录面板
+  /// 在当前页面上弹出登录悬浮窗
   static Future<void> showLogin(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      clipBehavior: Clip.antiAlias,
-      builder: (context) => const FractionallySizedBox(
-        heightFactor: 0.9,
-        child: LoginPage(inSheet: true),
+      builder: (context) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        clipBehavior: Clip.antiAlias,
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          removeBottom: true,
+          child: const SizedBox(
+            width: 420,
+            height: 620,
+            child: LoginPage(inSheet: true),
+          ),
+        ),
       ),
     );
   }

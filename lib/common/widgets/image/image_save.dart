@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -9,6 +10,7 @@ import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show RenderProxyBox, BoxHitTestResult;
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
@@ -57,7 +59,9 @@ void imageSaveDialog({
         return _ImageCover(
           type: type,
           radius: Style.imgRadius,
-          color: colorScheme.surface,
+          color: defaultTargetPlatform == .iOS
+              ? colorScheme.surface.withValues(alpha: 0.8)
+              : colorScheme.surface,
           child: Column(
             mainAxisSize: .min,
             children: [
@@ -134,11 +138,30 @@ void imageSaveDialog({
           ),
         );
       },
-      transitionBuilder: (context, animation, secondaryAnimation, child) =>
-          ScaleTransition(
-            scale: animation,
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        if (defaultTargetPlatform != .iOS) {
+          return ScaleTransition(scale: animation, child: child);
+        }
+        // 类似系统长按菜单：背景逐渐模糊，卡片轻微放大出现
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return AnimatedBuilder(
+          animation: curved,
+          builder: (context, child) => BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: 18 * curved.value,
+              sigmaY: 18 * curved.value,
+            ),
             child: child,
           ),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.85, end: 1).animate(curved),
+            child: child,
+          ),
+        );
+      },
     ),
   );
 }

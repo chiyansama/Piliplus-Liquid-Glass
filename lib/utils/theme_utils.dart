@@ -3,7 +3,7 @@ import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
-import 'package:flutter/foundation.dart' show PlatformDispatcher;
+import 'package:flutter/foundation.dart' show PlatformDispatcher, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 abstract final class ThemeUtils {
@@ -57,7 +57,14 @@ abstract final class ThemeUtils {
       );
     }
 
+    // iOS 上按苹果的观感：连续圆角、无水波纹、圆形勾选框
+    final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
+
     final theme = ThemeData(
+      splashFactory: isIOS ? NoSplash.splashFactory : null,
+      checkboxTheme: isIOS
+          ? const CheckboxThemeData(shape: CircleBorder())
+          : null,
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
@@ -90,6 +97,11 @@ abstract final class ThemeUtils {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
+        shape: isIOS
+            ? const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(18)),
+              )
+            : null,
         surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
       ),
       cardTheme: CardThemeData(
@@ -115,12 +127,21 @@ abstract final class ThemeUtils {
         ),
         backgroundColor: colorScheme.surface,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
+        shape: isIOS
+            ? const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(30)),
+              )
+            : null,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colorScheme.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: Style.bottomSheetRadius,
-        ),
+        shape: isIOS
+            ? const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              )
+            : const RoundedRectangleBorder(
+                borderRadius: Style.bottomSheetRadius,
+              ),
       ),
       // ignore: deprecated_member_use
       sliderTheme: const SliderThemeData(year2023: false),
