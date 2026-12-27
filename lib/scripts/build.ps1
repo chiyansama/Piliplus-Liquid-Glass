@@ -28,6 +28,14 @@ try {
 
     $updatedContent | Set-Content -Path 'pubspec.yaml' -Encoding UTF8
 
+    # Fork release version (e.g. 2.2.2-pre2-L1.1 -> 2.2.2.1.1) is set in the iOS xcconfig
+    # because iOS only accepts dot-separated numeric version strings. Keep the in-app
+    # version name aligned with CFBundleShortVersionString / CFBundleVersion.
+    $iosVersionMatch = Select-String -Path 'ios/Flutter/Release.xcconfig' -Pattern '^\s*FLUTTER_BUILD_NAME\s*=\s*([\d\.]+)' | Select-Object -First 1
+    if ($null -ne $iosVersionMatch) {
+        $versionName = $iosVersionMatch.Matches[0].Groups[1].Value
+    }
+
     $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
 
     $data = @{
