@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
+import 'package:PiliPlus/common/widgets/native_glass_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
@@ -151,7 +152,31 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget? get _bottomNav {
     Widget? bottomNav;
     if (_mainController.navigationBars.length > 1) {
-      if (_mainController.floatingNavBar) {
+      if (_mainController.floatingNavBar && NativeGlassTabBar.isSupported) {
+        bottomNav = Obx(() {
+          final dynCount = _mainController.dynCount.value;
+          final mode = _mainController.dynamicBadgeMode;
+          return NativeGlassTabBar(
+            selectedIndex: _mainController.selectedIndex.value,
+            onSelected: _mainController.setIndex,
+            items: _mainController.navigationBars.map((e) {
+              String? badge;
+              if (e == .dynamics && dynCount > 0 && mode != .hidden) {
+                badge = mode == .number ? '$dynCount' : '';
+              }
+              return (
+                label: e.label,
+                icon: switch (e) {
+                  .home => 'house.fill',
+                  .dynamics => 'circle.dashed.inset.filled',
+                  .mine => 'person.fill',
+                },
+                badge: badge,
+              );
+            }).toList(),
+          );
+        });
+      } else if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () => FloatingNavigationBar(
             onDestinationSelected: _mainController.setIndex,
