@@ -99,9 +99,9 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ## 下载
 
-本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre2-L1.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
+本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre2-L1.1.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
 
-发布版本号格式为 `<上游官方版本号>-L<n>`，其中 `L` 代表 Liquid Glass（液态玻璃），`n` 从 `L1` 起按本分支发布顺序递增；例如 `2.2.2-pre2-L1` 表示基于上游 `2.2.2-pre2` 的本分支首个液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。
+发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.1` → `L1.2`），改动较多的大版本更新才递增主版本（如 `L2.0`）。例如 `2.2.2-pre2-L1.1` 表示基于上游 `2.2.2-pre2` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。
 
 如需自行编译或交由 App Store 签名分发，请按下方说明构建。如需上游官方发布的安装包，请前往 [上游 Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases)。
 
