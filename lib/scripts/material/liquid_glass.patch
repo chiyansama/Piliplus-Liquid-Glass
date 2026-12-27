@@ -111,7 +111,7 @@ index 0000000..b5aeb32
 +bool useGlass(Color? color) =>
 +    defaultTargetPlatform == TargetPlatform.iOS && color != null && color.a == 1.0;
 +
-+Color glassTint(Color color) => color.withValues(alpha: 0.72);
++Color glassTint(Color color) => color.withValues(alpha: 0.6);
 +
 +Widget glassSurface({required ShapeBorder shape, required Widget child}) {
 +  return ClipPath(
