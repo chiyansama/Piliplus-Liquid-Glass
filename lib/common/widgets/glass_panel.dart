@@ -111,26 +111,15 @@ class GlassSearchCapsule extends StatelessWidget {
     );
     return SizedBox(
       height: height,
-      child: DecoratedBox(
-        decoration: const ShapeDecoration(
-          shape: StadiumBorder(),
-          shadows: [
-            BoxShadow(
-              color: Color(0x12000000),
-              blurRadius: 12,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: ClipPath(
-          clipper: const ShapeBorderClipper(shape: StadiumBorder()),
-          child: BackdropFilter(
-            filter: _glassFilter,
-            child: Material(
-              color: scheme.onSurface.withValues(alpha: 0.05),
-              shape: shape,
-              child: Center(child: child),
-            ),
+      // 不加阴影：顶栏高度有限，阴影会被下方内容切出一条断层
+      child: ClipPath(
+        clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+        child: BackdropFilter(
+          filter: _glassFilter,
+          child: Material(
+            color: scheme.onSurface.withValues(alpha: 0.05),
+            shape: shape,
+            child: Center(child: child),
           ),
         ),
       ),
@@ -164,20 +153,6 @@ class GlassAvatarPlate extends StatelessWidget {
           clipBehavior: .none,
           alignment: .center,
           children: [
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  shape: CircleBorder(),
-                  shadows: [
-                    BoxShadow(
-                      color: Color(0x1A000000),
-                      blurRadius: 14,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             Positioned.fill(
               child: ClipOval(
                 child: BackdropFilter(
