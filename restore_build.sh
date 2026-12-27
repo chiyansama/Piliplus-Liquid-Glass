@@ -1,0 +1,8 @@
+# 撤销构建过程对仓库文件的临时改动（保留你在 Xcode 里设的 Team 和 Bundle ID）
+restore_build_files() {
+  { grep -h '^+++ b/' lib/scripts/bottom_sheet_ios_piliplus.patch lib/scripts/geetest_ios.patch | sed 's|^+++ b/||'
+    printf '%s\n' pubspec.yaml pubspec.lock ios/Podfile.lock
+  } | sort -u | while read -r f; do
+    git checkout -q -- "$f" 2>/dev/null || true
+  done
+}
