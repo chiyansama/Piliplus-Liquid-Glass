@@ -1,0 +1,132 @@
+diff --git a/lib/src/bottom_sheet.dart b/lib/src/bottom_sheet.dart
+index 1ceac1d..2f800a5 100644
+--- a/lib/src/bottom_sheet.dart
++++ b/lib/src/bottom_sheet.dart
+@@ -18,6 +18,7 @@ import 'color_scheme.dart';
+ import 'colors.dart';
+ import 'constants.dart';
+ import 'debug.dart';
++import 'glass_surface.dart';
+ import 'material.dart';
+ import 'material_localizations.dart';
+ import 'motion.dart';
+@@ -417,10 +418,11 @@ class _BottomSheetState<T extends BottomSheet> extends State<T> {
+       }
+     }
+ 
++    final bool glass = useGlass(color);
+     Widget bottomSheet = Material(
+       key: _childKey,
+-      color: color,
+-      elevation: elevation,
++      color: glass ? glassTint(color!) : color,
++      elevation: glass ? 0 : elevation,
+       surfaceTintColor: surfaceTintColor,
+       shadowColor: shadowColor,
+       shape: shape,
+@@ -442,6 +444,13 @@ class _BottomSheetState<T extends BottomSheet> extends State<T> {
+       ),
+     );
+ 
++    if (glass) {
++      bottomSheet = glassSurface(
++        shape: shape ?? const RoundedRectangleBorder(),
++        child: bottomSheet,
++      );
++    }
++
+     if (constraints != null) {
+       bottomSheet = Align(
+         alignment: Alignment.bottomCenter,
+diff --git a/lib/src/dialog.dart b/lib/src/dialog.dart
+index 77b3bb5..cbf4d74 100644
+--- a/lib/src/dialog.dart
++++ b/lib/src/dialog.dart
+@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
+ import 'color_scheme.dart';
+ import 'colors.dart';
+ import 'debug.dart';
++import 'glass_surface.dart';
+ import 'dialog_theme.dart';
+ import 'ink_well.dart';
+ import 'material.dart';
+@@ -291,25 +292,30 @@ class Dialog extends StatelessWidget {
+             : _avoidViewInsets(context, padding: effectivePadding, child: child!),
+       );
+     } else {
++      final Color? color =
++          backgroundColor ?? dialogTheme.backgroundColor ?? defaults.backgroundColor;
++      final ShapeBorder effectiveShape = shape ?? dialogTheme.shape ?? defaults.shape!;
++      final bool glass = useGlass(color);
++      Widget surface = Material(
++        color: glass ? glassTint(color!) : color,
++        elevation: glass ? 0 : elevation ?? dialogTheme.elevation ?? defaults.elevation!,
++        shadowColor: shadowColor ?? dialogTheme.shadowColor ?? defaults.shadowColor,
++        surfaceTintColor:
++            surfaceTintColor ?? dialogTheme.surfaceTintColor ?? defaults.surfaceTintColor,
++        shape: effectiveShape,
++        type: MaterialType.card,
++        clipBehavior: clipBehavior ?? dialogTheme.clipBehavior ?? defaults.clipBehavior!,
++        child: child,
++      );
++      if (glass) {
++        surface = glassSurface(shape: effectiveShape, child: surface);
++      }
+       dialogChild = _avoidViewInsets(
+         context,
+         padding: effectivePadding,
+         child: Align(
+           alignment: alignment ?? dialogTheme.alignment ?? defaults.alignment!,
+-          child: ConstrainedBox(
+-            constraints: boxConstraints,
+-            child: Material(
+-              color: backgroundColor ?? dialogTheme.backgroundColor ?? defaults.backgroundColor,
+-              elevation: elevation ?? dialogTheme.elevation ?? defaults.elevation!,
+-              shadowColor: shadowColor ?? dialogTheme.shadowColor ?? defaults.shadowColor,
+-              surfaceTintColor:
+-                  surfaceTintColor ?? dialogTheme.surfaceTintColor ?? defaults.surfaceTintColor,
+-              shape: shape ?? dialogTheme.shape ?? defaults.shape!,
+-              type: MaterialType.card,
+-              clipBehavior: clipBehavior ?? dialogTheme.clipBehavior ?? defaults.clipBehavior!,
+-              child: child,
+-            ),
+-          ),
++          child: ConstrainedBox(constraints: boxConstraints, child: surface),
+         ),
+       );
+     }
+diff --git a/lib/src/glass_surface.dart b/lib/src/glass_surface.dart
+new file mode 100644
+index 0000000..b5aeb32
+--- /dev/null
++++ b/lib/src/glass_surface.dart
+@@ -0,0 +1,29 @@
++import 'dart:ui' show ImageFilter;
++
++import 'package:flutter/foundation.dart';
++import 'package:flutter/widgets.dart';
++
++/// Frosted glass is only used on iOS, and only for opaque surfaces. Surfaces
++/// that are already transparent paint their own content and are left alone.
++bool useGlass(Color? color) =>
++    defaultTargetPlatform == TargetPlatform.iOS && color != null && color.a == 1.0;
++
++Color glassTint(Color color) => color.withValues(alpha: 0.72);
++
++Widget glassSurface({required ShapeBorder shape, required Widget child}) {
++  return ClipPath(
++    clipper: ShapeBorderClipper(shape: shape),
++    child: BackdropFilter(
++      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
++      child: DecoratedBox(
++        position: DecorationPosition.foreground,
++        decoration: ShapeDecoration(
++          shape: shape is OutlinedBorder
++              ? shape.copyWith(side: const BorderSide(color: Color(0x40FFFFFF)))
++              : shape,
++        ),
++        child: child,
++      ),
++    ),
++  );
++}

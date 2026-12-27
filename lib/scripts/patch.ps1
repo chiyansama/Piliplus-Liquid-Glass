@@ -233,6 +233,7 @@ switch ($platform.ToLower()) {
     }
     "ios" {
         $patches_material += $BottomSheetIOSFlutterMaterialPatchMaterial
+        $patches_material += "lib/scripts/material/liquid_glass.patch"
     }
     "linux" {
     }

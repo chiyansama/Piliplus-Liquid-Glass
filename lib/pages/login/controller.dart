@@ -11,6 +11,7 @@ import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/login/captcha_config.dart';
 import 'package:PiliPlus/models/login/model.dart';
 import 'package:PiliPlus/pages/login/geetest/geetest_webview_dialog.dart';
+import 'package:PiliPlus/pages/login/view.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -272,18 +273,18 @@ class LoginPageController extends GetxController
       );
       if (result.data['code'] == 0) {
         try {
-          await LoginAccount(
-            cookieJar: BiliCookieJar.fromJson(
-              Map.fromEntries(
-                cookieTextController.text.split(';').map((item) {
-                  final list = item.split('=');
-                  return MapEntry(list.first, list.skip(1).join());
-                }),
+          await _useForAll(
+            LoginAccount(
+              cookieJar: BiliCookieJar.fromJson(
+                Map.fromEntries(
+                  cookieTextController.text.split(';').map((item) {
+                    final list = item.split('=');
+                    return MapEntry(list.first, list.skip(1).join());
+                  }),
+                ),
               ),
             ),
-          ).onChange();
-          if (!Accounts.main.isLogin) await switchAccountDialog(Get.context!);
-          SmartDialog.showToast('登录成功');
+          );
           Get.back();
         } catch (e) {
           SmartDialog.showToast("登录失败: $e");
@@ -300,11 +301,9 @@ class LoginPageController extends GetxController
   Future<void> _saveCookieAccount(Map<String, String> cookies) async {
     try {
       SmartDialog.showToast('正在保存身份信息');
-      await LoginAccount(
-        cookieJar: BiliCookieJar.fromJson(cookies),
-      ).onChange();
-      if (!Accounts.main.isLogin) await switchAccountDialog(Get.context!);
-      SmartDialog.showToast('登录成功');
+      await _useForAll(
+        LoginAccount(cookieJar: BiliCookieJar.fromJson(cookies)),
+      );
       Get.back();
     } catch (e) {
       SmartDialog.showToast('登录失败: $e');
@@ -964,18 +963,35 @@ class LoginPageController extends GetxController
       accessKey: tokenInfo['access_token'],
       refresh: tokenInfo['refresh_token'],
     );
+    await _useForAll(account);
+  }
+
+  /// 登录成功后直接让所有用途都使用新账号，无需再手动切换
+  Future<void> _useForAll(LoginAccount account) async {
     await Future.wait([?account.onChange(), AnonymousAccount().delete()]);
     for (int i = 0; i < AccountType.values.length; i++) {
       if (Accounts.accountMode[i].mid == account.mid) {
         Accounts.accountMode[i] = account;
       }
     }
-    if (Accounts.main.isLogin) {
-      SmartDialog.showToast('登录成功');
-    } else {
-      SmartDialog.showToast('登录成功, 请先设置账号模式');
-      await switchAccountDialog(Get.context!);
+    for (final type in AccountType.values) {
+      await Accounts.set(type, account);
     }
+    SmartDialog.showToast('登录成功');
+  }
+
+  /// 在当前页面上弹出登录面板
+  static Future<void> showLogin(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      clipBehavior: Clip.antiAlias,
+      builder: (context) => const FractionallySizedBox(
+        heightFactor: 0.9,
+        child: LoginPage(inSheet: true),
+      ),
+    );
   }
 
   static Future<void>? switchAccountDialog(BuildContext parentContext) {
@@ -1031,9 +1047,8 @@ class LoginPageController extends GetxController
                 tooltip: '登录',
                 onPressed: () async {
                   Get.back();
-                  await Get.toNamed('/loginPage');
                   if (parentContext.mounted) {
-                    switchAccountDialog(parentContext);
+                    await showLogin(parentContext);
                   }
                 },
                 iconSize: 18,

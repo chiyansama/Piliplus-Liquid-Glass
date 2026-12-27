@@ -23,7 +23,10 @@ import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.inSheet = false});
+
+  /// 以底部面板显示时背景透明，露出面板的玻璃效果
+  final bool inSheet;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -36,6 +39,12 @@ class _LoginPageState extends State<LoginPage> {
   GlobalKey globalKey = GlobalKey();
   late bool isPortrait;
   late ThemeData theme;
+
+  @override
+  void dispose() {
+    Get.delete<LoginPageController>();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -518,7 +527,9 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
+      backgroundColor: widget.inSheet ? Colors.transparent : null,
       appBar: AppBar(
+        backgroundColor: widget.inSheet ? Colors.transparent : null,
         leading: IconButton(
           tooltip: '关闭',
           icon: const Icon(Icons.close_outlined),

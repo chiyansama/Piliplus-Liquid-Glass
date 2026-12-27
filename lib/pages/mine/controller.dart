@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/fav.dart';
@@ -291,7 +292,7 @@ class MineController extends GetxController with AccountMixin {
 
   void onLogin([bool longPress = false]) {
     if (!accountService.isLogin.value || longPress) {
-      Get.toNamed('/loginPage');
+      LoginPageController.showLogin(Get.context!);
     } else {
       Get.toNamed('/member?mid=${userInfo.value.mid}');
     }

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 # 全部输出同时存到 build.log，方便排查
 exec > >(tee build.log) 2>&1
 for c in git pwsh pod xcodebuild; do
-  command -v $c >/dev/null || { echo "缺少 $c，请先安装"; exit 1; }
+  command -v $c >/dev/null || { echo "缺少 ${c}，请先安装"; exit 1; }
 done
 [ -e .build_started ] && { echo "本目录已打过补丁，请重新解压 zip 再运行"; exit 1; }
 
