@@ -709,7 +709,7 @@ abstract final class Pref {
 
   static bool get hideBottomBar => _setting.get(
     SettingBoxKey.hideBottomBar,
-    defaultValue: PlatformUtils.isMobile,
+    defaultValue: false,
   );
 
   static BarHideType get barHideType =>

@@ -1442,11 +1442,9 @@ packages:
   piliplus_share:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: "8533bfc8f8a910be7c9cc98ee387bd207b088815"
-      url: "https://github.com/bggRGjQaUbCoE/piliplus_share.git"
-    source: git
+      path: "third_party/piliplus_share"
+      relative: true
+    source: path
     version: "1.0.0+1"
   platform:
     dependency: transitive

@@ -183,6 +183,11 @@ dependencies:
   window_manager: ^0.7.2
 
 dependency_overrides:
+  # Local fork of bggRGjQaUbCoE/piliplus_share: RenderFadeImageLayout.visitChildren
+  # exposes children based on fade alpha, which trips `!semantics.parentDataDirty`
+  # on every frame after semantics is enabled. Keep all attached children visible.
+  piliplus_share:
+    path: third_party/piliplus_share
   flutter_inappwebview_android:
     git:
       url: https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git
