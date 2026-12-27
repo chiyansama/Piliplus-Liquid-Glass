@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -65,7 +66,7 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
         ...?extraActions,
         const SizedBox(width: 10),
       ],
-      title: TextField(
+      title: GlassSearchCapsule(child: TextField(
         autofocus: true,
         focusNode: controller.focusNode,
         controller: controller.editController,
@@ -75,6 +76,13 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
           hintText: '搜索',
           visualDensity: .standard,
           border: InputBorder.none,
+          isDense: useIosGlass ? true : null,
+          contentPadding: useIosGlass
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+              : null,
+          suffixIconConstraints: useIosGlass
+              ? const BoxConstraints(minWidth: 40, maxHeight: 40)
+              : null,
           suffixIcon: IconButton(
             tooltip: '清空',
             icon: const Icon(Icons.clear, size: 22),
@@ -85,7 +93,7 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
           ),
         ),
         onSubmitted: (value) => controller.onRefresh(),
-      ),
+      )),
     );
     if (multiSelect) {
       return MultiSelectAppBarWidget(

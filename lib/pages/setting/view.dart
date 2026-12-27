@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -293,8 +294,10 @@ class _SettingPageState extends State<SettingPage> {
       right: 16,
       bottom: 8,
     ),
-    child: Material(
-      color: theme.colorScheme.onInverseSurface,
+    child: GlassSearchCapsule(child: Material(
+      color: useIosGlass
+          ? Colors.transparent
+          : theme.colorScheme.onInverseSurface,
       borderRadius: const BorderRadius.all(Radius.circular(50)),
       child: InkWell(
         onTap: () => Get.toNamed('/settingsSearch'),
@@ -320,6 +323,6 @@ class _SettingPageState extends State<SettingPage> {
           ),
         ),
       ),
-    ),
+    )),
   );
 }

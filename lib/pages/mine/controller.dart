@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -183,8 +184,11 @@ class MineController extends GetxController with AccountMixin {
           final style = TextStyle(
             color: theme.colorScheme.onSecondaryContainer,
           );
-          return ColoredBox(
+          return GlassPanel(
             color: theme.colorScheme.secondaryContainer,
+            alpha: 0.6,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            plainRadius: BorderRadius.zero,
             child: ViewSafeArea.bottom(
               minTop: 15,
               minLeft: 20,
@@ -255,8 +259,11 @@ class MineController extends GetxController with AccountMixin {
         alignment: Alignment.bottomCenter,
         builder: (context) {
           final theme = Theme.of(context);
-          return ColoredBox(
+          return GlassPanel(
             color: theme.colorScheme.secondaryContainer,
+            alpha: 0.6,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            plainRadius: BorderRadius.zero,
             child: ViewSafeArea.bottom(
               minTop: 15,
               minLeft: 20,

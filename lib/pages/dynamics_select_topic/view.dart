@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
@@ -97,7 +98,7 @@ class _SelectTopicPanelState
         ),
         Padding(
           padding: const EdgeInsets.only(left: 16, right: 16, bottom: 5),
-          child: TextField(
+          child: GlassSearchCapsule(child: TextField(
             focusNode: _controller.focusNode,
             controller: _controller.controller,
             onChanged: ctr!.add,
@@ -109,7 +110,7 @@ class _SelectTopicPanelState
                 borderRadius: BorderRadius.all(Radius.circular(25)),
               ),
               isDense: true,
-              filled: true,
+              filled: !useIosGlass,
               fillColor: theme.colorScheme.onInverseSurface,
               hintText: '搜索话题',
               hintStyle: const TextStyle(fontSize: 14),
@@ -160,7 +161,7 @@ class _SelectTopicPanelState
                 minWidth: 0,
               ),
             ),
-          ),
+          )),
         ),
         Expanded(
           child: NotificationListener<ScrollNotification>(

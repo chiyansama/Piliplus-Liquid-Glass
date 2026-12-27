@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/style.dart';
@@ -199,18 +200,16 @@ class AuthorPanel extends StatelessWidget {
 
     final commentType = item.basic!.commentType;
 
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(),
-      builder: (context) {
+    showActionMenu(
+      context,
+      (context) {
         final colorScheme = ColorScheme.of(context);
         final moduleAuthor = item.modules.moduleAuthor!;
         final child = ViewSafeArea.bottom(
           child: Column(
             mainAxisSize: .min,
             children: [
+              if (!useIosGlass)
               InkWell(
                 onTap: Get.back,
                 borderRadius: Style.bottomSheetRadius,
@@ -592,7 +591,9 @@ class AuthorPanel extends StatelessWidget {
             ],
           ),
         );
-        return ModalBottomSheetLayout.width(child: child);
+        return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
       },
     );
   }

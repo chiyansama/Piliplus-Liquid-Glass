@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/gallery_viewer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero_dialog_route.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
@@ -466,6 +467,9 @@ abstract final class PageUtils {
     }
     return Get.key.currentState!.push(
       PublishRoute(
+        barrierColor: useIosGlass
+            ? kGlassBarrierColor
+            : const Color(0x80000000),
         pageBuilder: (_, _, _) => SafeArea(
           child: VideoSheetLayout(
             maxWidth: maxWidth,

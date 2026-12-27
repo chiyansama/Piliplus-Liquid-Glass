@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
@@ -82,18 +83,21 @@ class _SettingsSearchPageState
           ),
           const SizedBox(width: 10),
         ],
-        title: TextField(
+        title: GlassSearchCapsule(child: TextField(
           autofocus: true,
           controller: _textEditingController,
           textAlignVertical: TextAlignVertical.center,
           onChanged: ctr!.add,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             isDense: true,
             hintText: '搜索',
             visualDensity: .standard,
             border: InputBorder.none,
+            contentPadding: useIosGlass
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+                : null,
           ),
-        ),
+        )),
       ),
       body: ViewInsetsSafeArea(
         child: CustomScrollView(

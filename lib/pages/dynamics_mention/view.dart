@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
@@ -107,7 +108,7 @@ class _DynMentionPanelState
         ),
         Padding(
           padding: const EdgeInsets.only(left: 16, right: 16, bottom: 5),
-          child: TextField(
+          child: GlassSearchCapsule(child: TextField(
             focusNode: _controller.focusNode,
             controller: _controller.controller,
             onChanged: ctr!.add,
@@ -119,7 +120,7 @@ class _DynMentionPanelState
                 borderRadius: BorderRadius.all(Radius.circular(25)),
               ),
               isDense: true,
-              filled: true,
+              filled: !useIosGlass,
               fillColor: theme.colorScheme.onInverseSurface,
               hintText: '输入你想@的人',
               hintStyle: const TextStyle(fontSize: 14),
@@ -167,7 +168,7 @@ class _DynMentionPanelState
                 minWidth: 0,
               ),
             ),
-          ),
+          )),
         ),
         Expanded(
           child: ScaffoldLayout(

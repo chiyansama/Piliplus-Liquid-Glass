@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -85,12 +86,9 @@ class SearchVideoController
   bool customPubEndDate = false;
 
   void onShowFilterDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(),
-      builder: (context) => StatefulBuilder(
+    showActionMenu(
+      context,
+      (context) => StatefulBuilder(
         builder: (context, setState) {
           final theme = Theme.of(context);
           Widget dateWidget([bool isFirst = true]) {
@@ -158,7 +156,7 @@ class SearchVideoController
               minTop: 20,
               minLeft: 16,
               minRight: 16,
-              minBottom: 100,
+              minBottom: useIosGlass ? 16 : 100,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -282,7 +280,9 @@ class SearchVideoController
               ),
             ),
           );
-          return ModalBottomSheetLayout.width(child: child);
+          return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
         },
       ),
     );
