@@ -92,3 +92,48 @@ Future<void> showActionMenu(BuildContext context, WidgetBuilder builder) {
     builder: builder,
   );
 }
+
+/// 搜索框的胶囊底板，非 iOS 原样返回
+class GlassSearchCapsule extends StatelessWidget {
+  const GlassSearchCapsule({super.key, required this.child, this.height = 40});
+
+  final Widget child;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!useIosGlass) {
+      return child;
+    }
+    final scheme = ColorScheme.of(context);
+    final shape = StadiumBorder(
+      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.45)),
+    );
+    return SizedBox(
+      height: height,
+      child: DecoratedBox(
+        decoration: const ShapeDecoration(
+          shape: StadiumBorder(),
+          shadows: [
+            BoxShadow(
+              color: Color(0x12000000),
+              blurRadius: 12,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: ClipPath(
+          clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+          child: BackdropFilter(
+            filter: _glassFilter,
+            child: Material(
+              color: scheme.onSurface.withValues(alpha: 0.05),
+              shape: shape,
+              child: Center(child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

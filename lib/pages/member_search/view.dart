@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -32,7 +33,7 @@ class _MemberSearchPageState extends State<MemberSearchPage> {
           ),
           const SizedBox(width: 10),
         ],
-        title: TextField(
+        title: GlassSearchCapsule(child: TextField(
           autofocus: true,
           focusNode: _controller.focusNode,
           controller: _controller.editingController,
@@ -42,6 +43,13 @@ class _MemberSearchPageState extends State<MemberSearchPage> {
             hintText: '搜索',
             visualDensity: .standard,
             border: InputBorder.none,
+            isDense: useIosGlass ? true : null,
+            contentPadding: useIosGlass
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+                : null,
+            suffixIconConstraints: useIosGlass
+                ? const BoxConstraints(minWidth: 40, maxHeight: 40)
+                : null,
             suffixIcon: IconButton(
               tooltip: '清空',
               icon: const Icon(Icons.clear, size: 22),
@@ -54,7 +62,7 @@ class _MemberSearchPageState extends State<MemberSearchPage> {
               _controller.hasData.value = false;
             }
           },
-        ),
+        )),
       ),
       body: ViewSafeArea.horizontal(
         child: Stack(

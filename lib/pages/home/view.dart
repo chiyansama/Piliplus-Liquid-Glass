@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -147,9 +148,13 @@ class _HomePageState extends CommonPageState<HomePage>
     return Expanded(
       child: SizedBox(
         height: 44,
-        child: Material(
+        child: GlassSearchCapsule(
+          height: 44,
+          child: Material(
           borderRadius: borderRadius,
-          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+          color: useIosGlass
+              ? Colors.transparent
+              : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
           child: InkWell(
             borderRadius: borderRadius,
             splashColor: _colorScheme.primaryContainer.withValues(
@@ -184,7 +189,7 @@ class _HomePageState extends CommonPageState<HomePage>
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

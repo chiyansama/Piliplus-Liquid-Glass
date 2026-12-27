@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/disabled_icon.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -114,7 +115,7 @@ class _SearchPageState extends State<SearchPage> {
       ),
       const SizedBox(width: 10),
     ],
-    title: TextField(
+    title: GlassSearchCapsule(child: TextField(
       autofocus: true,
       focusNode: _searchController.searchFocusNode,
       controller: _searchController.controller,
@@ -124,9 +125,13 @@ class _SearchPageState extends State<SearchPage> {
         visualDensity: .standard,
         hintText: _searchController.hintText ?? '搜索',
         border: InputBorder.none,
+        isDense: useIosGlass ? true : null,
+        contentPadding: useIosGlass
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+            : null,
       ),
       onSubmitted: (value) => _searchController.submit(),
-    ),
+    )),
   );
 
   Widget _buildSearchSuggest() {
