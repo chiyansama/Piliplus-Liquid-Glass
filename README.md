@@ -52,7 +52,7 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 - **悬浮底栏玻璃化**：`lib/common/widgets/floating_navigation_bar.dart` 改为磨砂玻璃质感（背景模糊 + 描边/阴影），并**默认开启**（上游默认关闭）。可在「设置 → 样式 → 悬浮底栏（液态玻璃）」中关闭。各平台通用。
 - **iOS 26+ 原生底栏**：新增 `lib/common/widgets/native_glass_tab_bar.dart`，并在 `ios/Runner/AppDelegate.swift` 中以 PlatformView 承载系统 `UITabBar`，在 iOS 26 及以上获得系统原生的液态玻璃外观（含选中态与角标）；iOS 26 以下自动回退为 Flutter 绘制的玻璃底栏。需要在 Xcode 26 及以上版本编译。
 - **玻璃弹窗 / 底部面板 / FAB / SnackBar**：新增 `lib/scripts/material/liquid_glass.patch`，为 `material_ui` 的 `BottomSheet`、`Dialog`、`FloatingActionButton` 与浮动 `SnackBar` 增加玻璃表面（`lib/src/glass_surface.dart`）：18px 背景模糊叠加饱和度提升（接近系统底栏）、42% 底色透明度、1px 白色描边。仅 iOS 且底色不透明时生效，由 `lib/scripts/patch.ps1 iOS` 在构建时应用到 Pub 依赖。**必须经构建脚本打补丁后才能看到该效果**，直接 `flutter run` 不会包含该补丁。
-- **通用玻璃面板与胶囊搜索框**：新增 `lib/common/widgets/glass_panel.dart`，统一提供玻璃悬浮面板与胶囊样式，覆盖 Toast、加载指示、浮动操作菜单、视频控制/弹幕面板、文本输入面板以及各搜索页的胶囊搜索框；iOS 上登录弹窗同时修正了键盘弹出时的位置。
+- **通用玻璃面板与胶囊搜索框**：新增 `lib/common/widgets/glass_panel.dart`，统一提供玻璃悬浮面板与胶囊样式，覆盖 Toast、加载指示、浮动操作菜单、视频控制/弹幕面板、文本输入面板、各搜索页的胶囊搜索框，以及头像背后的圆形玻璃底板；iOS 上登录弹窗同时修正了键盘弹出时的位置。
 - **登录浮窗与滑轨滑块**：登录页改为居中的悬浮玻璃窗（`LoginPageController.showLogin` 使用 `showDialog` + 玻璃 `Dialog`），不再跳转到独立页面；顶部登录方式切换改为 `CupertinoSlidingSegmentedControl` 滑轨滑块（无图标），支持点击与左右滑动切换。登录成功后，新账号会自动用于全部账号用途。
 - **评论长按玻璃菜单**：`lib/pages/video/reply/widgets/reply_item_grpc.dart` 中，iOS 上的评论“更多”菜单改为浮动的玻璃操作菜单，不再从底部弹出；其他平台保持底部弹窗。
 - **图片长按卡片**：`lib/common/widgets/image/image_save.dart` 中，iOS 保存图片卡片使用半透明圆角卡片，弹出时背景逐渐模糊（18px）并伴随轻微缩放，接近系统长按菜单观感。
