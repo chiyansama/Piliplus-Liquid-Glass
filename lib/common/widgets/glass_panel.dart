@@ -137,3 +137,73 @@ class GlassSearchCapsule extends StatelessWidget {
     );
   }
 }
+
+/// 头像的圆形玻璃底板：外圈白色玻璃 + 内圈浅色描边，非 iOS 原样返回
+class GlassAvatarPlate extends StatelessWidget {
+  const GlassAvatarPlate({super.key, required this.child, required this.onTap});
+
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!useIosGlass) {
+      return child;
+    }
+    final scheme = ColorScheme.of(context);
+    final hairline = BorderSide(
+      color: scheme.outlineVariant.withValues(alpha: 0.7),
+    );
+    return GestureDetector(
+      behavior: .opaque,
+      onTap: onTap,
+      child: SizedBox.square(
+        dimension: 44,
+        // 不裁剪，让无痕图标可以压在底板边上
+        child: Stack(
+          clipBehavior: .none,
+          alignment: .center,
+          children: [
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: CircleBorder(),
+                  shadows: [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: ClipOval(
+                child: BackdropFilter(
+                  filter: _glassFilter,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: CircleBorder(side: hairline),
+                      color: scheme.surface.withValues(alpha: 0.75),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox.square(
+              dimension: 37,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: CircleBorder(side: hairline),
+                  color: scheme.primary.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}

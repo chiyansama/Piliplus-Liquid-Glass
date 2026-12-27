@@ -201,7 +201,9 @@ Widget userAvatar({
 }) {
   return Semantics(
     label: "我的",
-    child: Obx(
+    child: GlassAvatarPlate(
+      onTap: mainController.toMinePage,
+      child: Obx(
       () {
         if (mainController.accountService.isLogin.value) {
           return Stack(
@@ -251,13 +253,15 @@ Widget userAvatar({
           );
         }
         return SizedBox(
-          width: 38,
-          height: 38,
+          width: useIosGlass ? 34 : 38,
+          height: useIosGlass ? 34 : 38,
           child: IconButton(
             tooltip: '点击登录',
             style: IconButton.styleFrom(
               padding: .zero,
-              backgroundColor: colorScheme.onInverseSurface,
+              backgroundColor: useIosGlass
+                  ? Colors.transparent
+                  : colorScheme.onInverseSurface,
             ),
             onPressed: mainController.toMinePage,
             icon: Icon(
@@ -268,7 +272,7 @@ Widget userAvatar({
           ),
         );
       },
-    ),
+    )),
   );
 }
 
