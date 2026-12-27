@@ -3,6 +3,10 @@ restore_build_files() {
   { grep -h '^+++ b/' lib/scripts/bottom_sheet_ios_piliplus.patch lib/scripts/geetest_ios.patch | sed 's|^+++ b/||'
     printf '%s\n' pubspec.yaml pubspec.lock ios/Podfile.lock
   } | sort -u | while read -r f; do
-    git checkout -q -- "$f" 2>/dev/null || true
+    if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+      git checkout -q -- "$f"
+    else
+      rm -f -- "$f" # 补丁新建的文件
+    fi
   done
 }
