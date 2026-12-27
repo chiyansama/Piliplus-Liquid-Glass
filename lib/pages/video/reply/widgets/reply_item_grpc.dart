@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -63,7 +64,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart'
-    show kDebugMode, defaultTargetPlatform;
+    show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -152,39 +153,17 @@ Widget _replyTranslateButton({
   return const (.fromLTRB(8, 4, 8, 4), null);
 }
 
-/// iOS 上用居中的玻璃悬浮窗，其它平台仍从底部弹出
-Future<void> _showMorePanel(BuildContext context, WidgetBuilder builder) {
-  if (defaultTargetPlatform == .iOS) {
-    return showDialog<void>(
-      context: context,
-      builder: (context) => Dialog(
-        clipBehavior: Clip.antiAlias,
-        child: SingleChildScrollView(
-          padding: const .symmetric(vertical: 8),
-          child: builder(context),
-        ),
-      ),
-    );
-  }
-  return showModalBottomSheet<void>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(),
-    builder: (context) => ModalBottomSheetLayout.width(child: builder(context)),
-  );
-}
-
 Widget _morePanelLayout({
   required BuildContext context,
   required List<Widget> items,
 }) {
-  if (defaultTargetPlatform == .iOS) {
+  if (useIosGlass) {
     // 悬浮窗不需要拖动条
     return Column(mainAxisSize: MainAxisSize.min, children: items);
   }
   final colorScheme = ColorScheme.of(context);
-  return ViewSafeArea.bottom(
+  return ModalBottomSheetLayout.width(
+    child: ViewSafeArea.bottom(
     minBottom: 20,
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -208,6 +187,7 @@ Widget _morePanelLayout({
         ...items,
       ],
     ),
+  ),
   );
 }
 
@@ -260,7 +240,7 @@ class ReplyItemGrpc extends StatelessWidget {
   static bool enableWordRe = Pref.enableWordRe;
   static int? replyLengthLimit = Pref.replyLengthLimit;
 
-  void _showMore(BuildContext context) => _showMorePanel(
+  void _showMore(BuildContext context) => showActionMenu(
     context,
     (context) => _morePanel(
       context: context,
@@ -713,7 +693,7 @@ class ReplyItemGrpc extends StatelessWidget {
   }) {
     final (padding, borderRadius) = _subReplyDecoration(index, length);
 
-    void showMore() => _showMorePanel(
+    void showMore() => showActionMenu(
       context,
       (context) => _morePanel(
         context: context,

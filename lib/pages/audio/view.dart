@@ -1,5 +1,6 @@
 import 'dart:io' show File;
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -639,17 +640,15 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showPlaySettings() {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(),
-      builder: (context) {
+    showActionMenu(
+      context,
+      (context) {
         final colorScheme = ColorScheme.of(context);
         final child = Column(
           mainAxisSize: .min,
           crossAxisAlignment: .start,
           children: [
+            if (!useIosGlass)
             InkWell(
               onTap: Get.back,
               borderRadius: Style.bottomSheetRadius,
@@ -716,7 +715,9 @@ class _AudioPageState extends State<AudioPage> {
             ),
           ],
         );
-        return ModalBottomSheetLayout.width(child: child);
+        return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
       },
     );
   }
@@ -765,18 +766,16 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showMore() {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(),
-      builder: (context) {
+    showActionMenu(
+      context,
+      (context) {
         final colorScheme = ColorScheme.of(context);
         final child = ViewSafeArea.bottom(
           minBottom: 20,
           child: Column(
             mainAxisSize: .min,
             children: [
+              if (!useIosGlass)
               InkWell(
                 onTap: Get.back,
                 borderRadius: Style.bottomSheetRadius,
@@ -842,7 +841,9 @@ class _AudioPageState extends State<AudioPage> {
             ],
           ),
         );
-        return ModalBottomSheetLayout.width(child: child);
+        return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
       },
     );
   }

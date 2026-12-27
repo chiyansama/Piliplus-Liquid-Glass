@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
@@ -135,6 +136,7 @@ abstract final class ThemeUtils {
           color: colorScheme.onSurface,
         ),
         backgroundColor: overlayColor,
+        barrierColor: isIOS ? kGlassBarrierColor : null,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
         shape: isIOS
             ? const RoundedSuperellipseBorder(
@@ -144,6 +146,7 @@ abstract final class ThemeUtils {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: overlayColor,
+        modalBarrierColor: isIOS ? kGlassBarrierColor : null,
         shape: isIOS
             ? const RoundedSuperellipseBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(30)),

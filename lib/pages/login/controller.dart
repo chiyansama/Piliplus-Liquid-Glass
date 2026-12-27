@@ -987,14 +987,17 @@ class LoginPageController extends GetxController
       builder: (context) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         clipBehavior: Clip.antiAlias,
-        child: MediaQuery.removePadding(
-          context: context,
-          removeTop: true,
-          removeBottom: true,
-          child: const SizedBox(
-            width: 420,
-            height: 620,
-            child: LoginPage(inSheet: true),
+        // 必须用 Dialog 内部的 context，否则键盘高度会被扣两次
+        child: Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            removeBottom: true,
+            child: const SizedBox(
+              width: 420,
+              height: 620,
+              child: LoginPage(inSheet: true),
+            ),
           ),
         ),
       ),

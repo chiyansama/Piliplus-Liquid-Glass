@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/button/style.dart';
@@ -205,18 +206,16 @@ class _MemberPageState extends State<MemberPage> {
   }
 
   void _showReserveList(List<ReservationCardItem> list) {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(),
-      builder: (context) {
+    showActionMenu(
+      context,
+      (context) {
         final scheme = ColorScheme.of(context);
         final child = ViewSafeArea.bottom(
-          minBottom: 30,
+          minBottom: useIosGlass ? 8 : 30,
           child: Column(
             mainAxisSize: .min,
             children: [
+              if (!useIosGlass)
               InkWell(
                 onTap: Get.back,
                 borderRadius: Style.bottomSheetRadius,
@@ -357,7 +356,9 @@ class _MemberPageState extends State<MemberPage> {
             ],
           ),
         );
-        return ModalBottomSheetLayout.width(child: child);
+        return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
       },
     );
   }

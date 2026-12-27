@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -113,13 +114,9 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
 
   // 设定倍速弹窗
   void showBottomSheet(ThemeData theme, int index) {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      clipBehavior: Clip.hardEdge,
-      constraints: const BoxConstraints(),
-      builder: (context) {
+    showActionMenu(
+      context,
+      (context) {
         final child = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -142,10 +139,12 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
                 ),
               ),
             ),
-            const ViewSafeArea.bottom(minBottom: 25),
+            if (!useIosGlass) const ViewSafeArea.bottom(minBottom: 25),
           ],
         );
-        return ModalBottomSheetLayout.width(child: child);
+        return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
       },
     );
   }

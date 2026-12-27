@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/models/common/search/user_search_type.dart';
@@ -23,19 +24,16 @@ class SearchUserController
   }
 
   void onShowFilterDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(),
-      builder: (context) {
+    showActionMenu(
+      context,
+      (context) {
         final theme = Theme.of(context);
         final child = SingleChildScrollView(
           child: ViewSafeArea.bottom(
             minTop: 20,
             minLeft: 16,
             minRight: 16,
-            minBottom: 100,
+            minBottom: useIosGlass ? 16 : 100,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +93,9 @@ class SearchUserController
             ),
           ),
         );
-        return ModalBottomSheetLayout.width(child: child);
+        return useIosGlass
+            ? child
+            : ModalBottomSheetLayout.width(child: child);
       },
     );
   }
