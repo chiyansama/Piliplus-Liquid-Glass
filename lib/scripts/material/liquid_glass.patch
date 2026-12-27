@@ -95,9 +95,56 @@ index 77b3bb5..cbf4d74 100644
          ),
        );
      }
+diff --git a/lib/src/floating_action_button.dart b/lib/src/floating_action_button.dart
+index 2fb4f41..8b87384 100644
+--- a/lib/src/floating_action_button.dart
++++ b/lib/src/floating_action_button.dart
+@@ -17,6 +17,7 @@ import 'button.dart';
+ import 'button_style.dart';
+ import 'button_style_button.dart';
+ import 'color_scheme.dart';
++import 'glass_surface.dart';
+ import 'colors.dart';
+ import 'constants.dart';
+ import 'floating_action_button_theme.dart';
+@@ -705,17 +706,18 @@ class FloatingActionButton extends StatelessWidget {
+         );
+     }
+ 
+-    return RawMaterialButton(
++    final bool glass = useGlass(backgroundColor);
++    final Widget button = RawMaterialButton(
+       onPressed: onPressed,
+       mouseCursor: _EffectiveMouseCursor(mouseCursor, floatingActionButtonTheme.mouseCursor),
+-      elevation: elevation,
+-      focusElevation: focusElevation,
+-      hoverElevation: hoverElevation,
+-      highlightElevation: highlightElevation,
+-      disabledElevation: disabledElevation,
++      elevation: glass ? 0 : elevation,
++      focusElevation: glass ? 0 : focusElevation,
++      hoverElevation: glass ? 0 : hoverElevation,
++      highlightElevation: glass ? 0 : highlightElevation,
++      disabledElevation: glass ? 0 : disabledElevation,
+       constraints: sizeConstraints,
+-      materialTapTargetSize: materialTapTargetSize,
+-      fillColor: backgroundColor,
++      materialTapTargetSize: glass ? MaterialTapTargetSize.shrinkWrap : materialTapTargetSize,
++      fillColor: glass ? glassTint(backgroundColor) : backgroundColor,
+       focusColor: focusColor,
+       hoverColor: hoverColor,
+       splashColor: splashColor,
+@@ -727,6 +729,7 @@ class FloatingActionButton extends StatelessWidget {
+       enableFeedback: enableFeedback,
+       child: resolvedChild,
+     );
++    return glass ? glassSurface(shape: shape, child: button) : button;
+   }
+ 
+   @override
 diff --git a/lib/src/glass_surface.dart b/lib/src/glass_surface.dart
 new file mode 100644
-index 0000000..b5aeb32
+index 0000000..6b3de1b
 --- /dev/null
 +++ b/lib/src/glass_surface.dart
 @@ -0,0 +1,40 @@
@@ -203,3 +250,40 @@ index a1d71f2..7941733 100644
  }
  
  // Positioning of the menu on the screen.
+diff --git a/lib/src/snack_bar.dart b/lib/src/snack_bar.dart
+index a3cafe7..b4a6b7d 100644
+--- a/lib/src/snack_bar.dart
++++ b/lib/src/snack_bar.dart
+@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
+ import 'package:flutter/widgets.dart';
+ 
+ import 'color_scheme.dart';
++import 'glass_surface.dart';
+ import 'colors.dart';
+ import 'icon_button.dart';
+ import 'icons.dart';
+@@ -820,10 +821,11 @@ class _SnackBarState extends State<SnackBar> {
+     final DismissDirection dismissDirection =
+         widget.dismissDirection ?? snackBarTheme.dismissDirection ?? DismissDirection.down;
+ 
++    final bool glass = isFloatingSnackBar && useGlass(backgroundColor);
+     snackBar = Material(
+       shape: shape,
+-      elevation: elevation,
+-      color: backgroundColor,
++      elevation: glass ? 0 : elevation,
++      color: glass ? glassTint(backgroundColor) : backgroundColor,
+       clipBehavior: widget.clipBehavior,
+       child: Theme(
+         data: effectiveTheme,
+@@ -833,6 +835,10 @@ class _SnackBarState extends State<SnackBar> {
+       ),
+     );
+ 
++    if (glass) {
++      snackBar = glassSurface(shape: shape ?? const RoundedRectangleBorder(), child: snackBar);
++    }
++
+     if (isFloatingSnackBar) {
+       // If width is provided, do not include horizontal margins.
+       if (width != null) {

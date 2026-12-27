@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' show max;
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/button/toolbar_icon_button.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/controller.dart'
     show RichTextType, RichTextEditingDeltaReplacement;
@@ -90,13 +91,14 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
     Widget child = ViewSafeArea.horizontal(
       child: Align(
         alignment: Alignment.bottomCenter,
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+          child: GlassPanel(
             color: theme.colorScheme.surface,
-          ),
-          child: Column(
+            alpha: 0.6,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            plainRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -104,6 +106,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
               buildImagePreview(),
               Flexible(child: buildPanelContainer(Colors.transparent)),
             ],
+          ),
           ),
         ),
       ),

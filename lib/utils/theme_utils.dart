@@ -96,6 +96,12 @@ abstract final class ThemeUtils {
         surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
       ),
       snackBarTheme: SnackBarThemeData(
+        behavior: isIOS ? SnackBarBehavior.floating : null,
+        shape: isIOS
+            ? const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(22)),
+              )
+            : null,
         elevation: 20,
         actionTextColor: colorScheme.primary,
         closeIconColor: colorScheme.secondary,

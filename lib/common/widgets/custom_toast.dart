@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,17 +15,24 @@ class CustomToast extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     return ViewSafeArea.bottom(
       minBottom: 30,
-      child: Container(
-        padding: const .symmetric(horizontal: 17, vertical: 10),
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer.withValues(alpha: toastOpacity),
-          borderRadius: const .all(.circular(20)),
-        ),
-        child: Text(
-          msg,
-          style: TextStyle(
-            fontSize: 13,
-            color: colorScheme.onPrimaryContainer,
+      child: GlassPanel(
+        color: useIosGlass
+            ? colorScheme.surface
+            : colorScheme.primaryContainer.withValues(alpha: toastOpacity),
+        // iOS 上沿用“气泡透明度”设置，但不超过玻璃可读上限
+        alpha: toastOpacity < 0.6 ? toastOpacity : 0.6,
+        borderRadius: const .all(.circular(20)),
+        plainRadius: const .all(.circular(20)),
+        child: Padding(
+          padding: const .symmetric(horizontal: 17, vertical: 10),
+          child: Text(
+            msg,
+            style: TextStyle(
+              fontSize: 13,
+              color: useIosGlass
+                  ? colorScheme.onSurface
+                  : colorScheme.onPrimaryContainer,
+            ),
           ),
         ),
       ),
@@ -42,13 +50,13 @@ class LoadingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      padding: const .symmetric(horizontal: 30, vertical: 20),
-      decoration: BoxDecoration(
-        color: theme.dialogTheme.backgroundColor,
-        borderRadius: const .all(.circular(15)),
-      ),
-      child: Column(
+    return GlassPanel(
+      color: theme.dialogTheme.backgroundColor ?? theme.colorScheme.surface,
+      borderRadius: const BorderRadius.all(Radius.circular(15)),
+      plainRadius: const BorderRadius.all(Radius.circular(15)),
+      child: Padding(
+        padding: const .symmetric(horizontal: 30, vertical: 20),
+        child: Column(
         spacing: 20,
         mainAxisSize: .min,
         children: [
@@ -60,6 +68,7 @@ class LoadingWidget extends StatelessWidget {
           //msg
           Text(msg, style: TextStyle(color: onSurfaceVariant)),
         ],
+      ),
       ),
     );
   }
@@ -74,13 +83,13 @@ class NotifyWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: const .all(.circular(8)),
-        color: theme.dialogTheme.backgroundColor,
-      ),
-      padding: const .symmetric(horizontal: 20, vertical: 10),
-      child: Column(
+    return GlassPanel(
+      color: theme.dialogTheme.backgroundColor ?? theme.colorScheme.surface,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      plainRadius: const BorderRadius.all(Radius.circular(8)),
+      child: Padding(
+        padding: const .symmetric(horizontal: 20, vertical: 10),
+        child: Column(
         spacing: 5,
         mainAxisSize: .min,
         children: [
@@ -91,6 +100,7 @@ class NotifyWarning extends StatelessWidget {
           ),
           Text(msg, style: TextStyle(color: onSurfaceVariant)),
         ],
+      ),
       ),
     );
   }

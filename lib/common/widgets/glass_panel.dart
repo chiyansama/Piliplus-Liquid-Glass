@@ -23,9 +23,21 @@ final ImageFilter _glassFilter = ImageFilter.compose(
 
 /// 视频页里的悬浮面板底板，非 iOS 保持原来的不透明样式
 class GlassPanel extends StatelessWidget {
-  const GlassPanel({super.key, required this.color, required this.child});
+  const GlassPanel({
+    super.key,
+    required this.color,
+    required this.child,
+    this.borderRadius = const BorderRadius.all(Radius.circular(26)),
+    this.plainRadius = const BorderRadius.all(Radius.circular(12)),
+    this.alpha = kGlassAlpha,
+  });
 
   final Color color;
+  final BorderRadius borderRadius;
+
+  /// 非 iOS 时的圆角
+  final BorderRadius plainRadius;
+  final double alpha;
   final Widget child;
 
   @override
@@ -34,21 +46,21 @@ class GlassPanel extends StatelessWidget {
       return Material(
         clipBehavior: Clip.hardEdge,
         color: color,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        borderRadius: plainRadius,
         child: child,
       );
     }
-    const shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(Radius.circular(26)),
-      side: BorderSide(color: Color(0x59FFFFFF)),
+    final shape = RoundedSuperellipseBorder(
+      borderRadius: borderRadius,
+      side: const BorderSide(color: Color(0x59FFFFFF)),
     );
     return ClipPath(
-      clipper: const ShapeBorderClipper(shape: shape),
+      clipper: ShapeBorderClipper(shape: shape),
       child: BackdropFilter(
         filter: _glassFilter,
         child: Material(
           clipBehavior: Clip.antiAlias,
-          color: color.withValues(alpha: kGlassAlpha),
+          color: color.withValues(alpha: alpha),
           shape: shape,
           child: child,
         ),

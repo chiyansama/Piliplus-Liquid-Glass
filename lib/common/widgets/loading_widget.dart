@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,13 +17,13 @@ class LoadingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-      decoration: BoxDecoration(
-        color: theme.dialogTheme.backgroundColor,
-        borderRadius: const BorderRadius.all(Radius.circular(15)),
-      ),
-      child: Column(
+    return GlassPanel(
+      color: theme.dialogTheme.backgroundColor ?? theme.colorScheme.surface,
+      borderRadius: const BorderRadius.all(Radius.circular(15)),
+      plainRadius: const BorderRadius.all(Radius.circular(15)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+        child: Column(
         spacing: 20,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -40,6 +41,7 @@ class LoadingWidget extends StatelessWidget {
           //msg
           Text(msg, style: TextStyle(color: onSurfaceVariant)),
         ],
+      ),
       ),
     );
   }

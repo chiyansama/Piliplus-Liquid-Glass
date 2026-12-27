@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/text_field.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -51,18 +52,20 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
     return ViewSafeArea.horizontal(
       child: Align(
         alignment: Alignment.bottomCenter,
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+          child: GlassPanel(
             color: theme.colorScheme.surface,
-          ),
-          child: Column(
+            alpha: 0.6,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            plainRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               buildInputView(),
               Flexible(child: buildPanelContainer(Colors.transparent)),
             ],
+          ),
           ),
         ),
       ),
