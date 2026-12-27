@@ -29,12 +29,19 @@ This fork is based on upstream commit [`c29576f`](https://github.com/bggRGjQaUbC
 ## Screenshots (real device)
 
 <p align="center">
-  <img src="assets/screenshots/ios_dock_liquid_glass.jpg" width="30%" alt="Home: Liquid Glass floating tab bar">
-  <img src="assets/screenshots/ios_login_liquid_glass.jpg" width="30%" alt="Floating glass login window with sliding segmented control">
-  <img src="assets/screenshots/ios_comment_menu_liquid_glass.jpg" width="30%" alt="Floating glass comment long-press menu">
+  <img src="assets/screenshots/ios_glass_overview.jpg" width="100%" alt="Liquid Glass UI overview">
 </p>
 
-<p align="center">Captured on a physical iPhone 13 Pro Max (iOS 27.0.1). From left to right: the Liquid Glass floating tab bar on the home screen, the floating glass login window with its sliding segmented control, and the floating glass long-press menu for comments.</p>
+<p align="center">Overview captured on a physical iPhone 13 Pro Max (iOS 27.0.1). Left to right, top to bottom, each panel corresponds to one of the six screenshots below.</p>
+
+| Screenshot | Screen and Liquid Glass feature |
+| --- | --- |
+| <img src="assets/screenshots/ios_login_glass_window.jpg" width="180" alt="Floating glass login window"> | **Login window**: SMS-code login in a centred glass floating window, with a Liquid Glass sliding segmented control for the login method and a floating glass tab bar at the bottom |
+| <img src="assets/screenshots/ios_settings_capsule_search.jpg" width="180" alt="Settings capsule search box"> | **Settings**: glass capsule search field at the top |
+| <img src="assets/screenshots/ios_search_capsule_search.jpg" width="180" alt="Search capsule search box"> | **Search**: glass capsule search field with trending searches, history and discovery |
+| <img src="assets/screenshots/ios_comment_glass_menu.jpg" width="180" alt="Glass comment long-press menu"> | **Comment long-press menu**: report, copy all, free copy and save comment in a centred glass floating menu |
+| <img src="assets/screenshots/ios_video_glass_actions.jpg" width="180" alt="Glass video action panel"> | **Video actions**: Watch Later, notes, offline cache, save cover, sleep timer, playback URL, reload, super resolution, player volume and CDN settings in a floating glass panel |
+| <img src="assets/screenshots/ios_profile_glass_menu.jpg" width="180" alt="Glass profile menu"> | **Profile menu**: share profile, add to Home Screen, VIP experience, login devices/history, coin/experience history, fan badge and space settings in a glass dropdown menu |
 
 ## Changes in this fork
 

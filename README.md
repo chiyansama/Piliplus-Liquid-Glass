@@ -29,12 +29,19 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 ## 实机截图
 
 <p align="center">
-  <img src="assets/screenshots/ios_dock_liquid_glass.jpg" width="30%" alt="首页：液态玻璃悬浮底栏">
-  <img src="assets/screenshots/ios_login_liquid_glass.jpg" width="30%" alt="登录浮窗与液态玻璃滑轨滑块">
-  <img src="assets/screenshots/ios_comment_menu_liquid_glass.jpg" width="30%" alt="评论长按玻璃悬浮菜单">
+  <img src="assets/screenshots/ios_glass_overview.jpg" width="100%" alt="液态玻璃界面总览">
 </p>
 
-<p align="center">真机截图（iPhone 13 Pro Max，iOS 27.0.1）：从左至右为首页液态玻璃悬浮底栏、玻璃登录浮窗与滑轨滑块、评论长按玻璃悬浮菜单。</p>
+<p align="center">总览：iPhone 13 Pro Max（iOS 27.0.1）实机截图，按从左到右、从上到下依次对应下方 6 张单图。</p>
+
+| 实机截图 | 对应界面与玻璃特性 |
+| --- | --- |
+| <img src="assets/screenshots/ios_login_glass_window.jpg" width="180" alt="登录玻璃浮窗"> | **登录浮窗**：短信验证码登录以居中玻璃浮窗呈现，顶部登录方式切换为液态玻璃滑轨滑块，底部为悬浮玻璃底栏 |
+| <img src="assets/screenshots/ios_settings_capsule_search.jpg" width="180" alt="设置页胶囊搜索框"> | **设置页**：顶部胶囊搜索框采用玻璃胶囊样式 |
+| <img src="assets/screenshots/ios_search_capsule_search.jpg" width="180" alt="搜索页胶囊搜索框"> | **搜索页**：玻璃胶囊搜索框，搭配热搜、搜索历史与搜索发现 |
+| <img src="assets/screenshots/ios_comment_glass_menu.jpg" width="180" alt="评论长按玻璃菜单"> | **评论长按菜单**：举报、复制全部、自由复制、保存评论，居中玻璃悬浮菜单 |
+| <img src="assets/screenshots/ios_video_glass_actions.jpg" width="180" alt="视频更多操作玻璃面板"> | **视频更多操作**：添加至稍后再看、查看笔记、离线缓存、保存封面、定时关闭、播放地址、重载视频、超分辨率、播放器音量、CDN 设置，浮动玻璃面板 |
+| <img src="assets/screenshots/ios_profile_glass_menu.jpg" width="180" alt="个人主页玻璃菜单"> | **个人主页菜单**：分享主页、添加至桌面、大会员经验、登录设备/记录、硬币/经验记录、粉丝勋章、空间设置，玻璃下拉菜单 |
 
 ## 本分支的改动
 
