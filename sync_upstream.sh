@@ -11,9 +11,9 @@ export GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-local@localhost}"
 restore_build_files
 
 if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-  git fetch --unshallow origin
+  git fetch --no-tags --unshallow origin
 fi
-git fetch origin main
+git fetch --no-tags origin main
 
 if ! git rebase --autostash origin/main; then
   git rebase --abort
