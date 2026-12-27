@@ -92,8 +92,9 @@ All features below come from the upstream project; this fork adds none besides t
 
 ## Download
 
-This repository **does not publish prebuilt binaries** (Releases is empty); please build it yourself as described below.
-For official upstream builds, see [upstream Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases).
+[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (`PiliPlus_ios_*.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
+
+To build and sign the app yourself, follow the instructions below. For official upstream builds, see [upstream Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases).
 
 ## Build (iOS)
 

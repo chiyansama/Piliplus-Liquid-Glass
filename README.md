@@ -92,8 +92,9 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ## 下载
 
-本仓库**不发布预编译安装包**（Releases 为空），请按下方说明自行编译。
-如需上游官方发布的安装包，请前往 [上游 Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases)。
+本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（`PiliPlus_ios_*.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
+
+如需自行编译或交由 App Store 签名分发，请按下方说明构建。如需上游官方发布的安装包，请前往 [上游 Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases)。
 
 ## 构建（iOS）
 
