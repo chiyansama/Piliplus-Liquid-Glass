@@ -141,6 +141,14 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   const SwitchModel(
+    title: '苹果原生配色',
+    subtitle: '仅 iOS 生效；关闭后使用「应用主题」中的颜色',
+    leading: Icon(Icons.apple),
+    setKey: SettingBoxKey.appleColors,
+    defaultVal: true,
+    needReboot: true,
+  ),
+  const SwitchModel(
     title: '悬浮底栏（液态玻璃）',
     leading: Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,

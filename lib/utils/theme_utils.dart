@@ -60,6 +60,15 @@ abstract final class ThemeUtils {
     // iOS 上按苹果的观感：连续圆角、无水波纹、圆形勾选框
     final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
+    final appleStyle = isIOS && Pref.appleColors;
+    if (appleStyle) {
+      colorScheme = _appleColorScheme(colorScheme, isDark);
+    }
+    // 深色模式下浮层用比背景亮一级的灰
+    final overlayColor = appleStyle && isDark
+        ? colorScheme.surfaceContainer
+        : colorScheme.surface;
+
     final theme = ThemeData(
       splashFactory: isIOS ? NoSplash.splashFactory : null,
       checkboxTheme: isIOS
@@ -72,7 +81,7 @@ abstract final class ThemeUtils {
       appBarTheme: AppBarTheme(
         elevation: 0,
         titleSpacing: 0,
-        centerTitle: false,
+        centerTitle: appleStyle,
         scrolledUnderElevation: 0,
         backgroundColor: colorScheme.surface,
         titleTextStyle: TextStyle(
@@ -125,7 +134,7 @@ abstract final class ThemeUtils {
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
-        backgroundColor: colorScheme.surface,
+        backgroundColor: overlayColor,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
         shape: isIOS
             ? const RoundedSuperellipseBorder(
@@ -134,7 +143,7 @@ abstract final class ThemeUtils {
             : null,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: overlayColor,
         shape: isIOS
             ? const RoundedSuperellipseBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -160,7 +169,7 @@ abstract final class ThemeUtils {
       cupertinoOverrideTheme: CupertinoThemeData(
         selectionHandleColor: colorScheme.primary,
       ),
-      switchTheme: const SwitchThemeData(
+      switchTheme: appleStyle ? _appleSwitchTheme(isDark) : const SwitchThemeData(
         padding: .zero,
         materialTapTargetSize: .shrinkWrap,
         thumbIcon: WidgetStateProperty<Icon?>.fromMap(
@@ -190,6 +199,54 @@ abstract final class ThemeUtils {
       return darkenTheme(theme);
     }
     return theme;
+  }
+
+  /// iOS 系统配色
+  static ColorScheme _appleColorScheme(ColorScheme base, bool isDark) {
+    Color pick(int light, int dark) => Color(isDark ? dark : light);
+    final blue = pick(0xFF007AFF, 0xFF0A84FF);
+    final label = pick(0xFF000000, 0xFFFFFFFF);
+    return base.copyWith(
+      primary: blue,
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: pick(0xFFD6E9FF, 0xFF0A3766),
+      onPrimaryContainer: pick(0xFF00356E, 0xFFD6E9FF),
+      secondary: blue,
+      onSecondary: const Color(0xFFFFFFFF),
+      secondaryContainer: pick(0xFFE9E9EB, 0xFF2C2C2E),
+      onSecondaryContainer: label,
+      error: pick(0xFFFF3B30, 0xFFFF453A),
+      surface: pick(0xFFFFFFFF, 0xFF000000),
+      onSurface: label,
+      onSurfaceVariant: pick(0xFF6C6C70, 0xFFAEAEB2),
+      surfaceContainerLowest: pick(0xFFFFFFFF, 0xFF000000),
+      surfaceContainerLow: pick(0xFFF9F9FB, 0xFF141416),
+      surfaceContainer: pick(0xFFF2F2F7, 0xFF1C1C1E),
+      surfaceContainerHigh: pick(0xFFECECF1, 0xFF242426),
+      surfaceContainerHighest: pick(0xFFE5E5EA, 0xFF2C2C2E),
+      outline: const Color(0xFF8E8E93),
+      outlineVariant: pick(0xFFD1D1D6, 0xFF38383A),
+      surfaceTint: const Color(0x00000000),
+    );
+  }
+
+  /// iOS 样式开关：绿色轨道、白色圆钮
+  static SwitchThemeData _appleSwitchTheme(bool isDark) {
+    return SwitchThemeData(
+      padding: .zero,
+      materialTapTargetSize: .shrinkWrap,
+      thumbColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Color(isDark ? 0xFF30D158 : 0xFF34C759)
+            : Color(isDark ? 0xFF39393D : 0xFFE9E9EA),
+      ),
+      trackOutlineColor: const WidgetStatePropertyAll(Color(0x00000000)),
+      // 透明图标让关闭状态的圆钮和开启时一样大
+      thumbIcon: const WidgetStatePropertyAll(
+        Icon(Icons.circle, color: Color(0x00000000)),
+      ),
+    );
   }
 
   static ThemeData darkenTheme(ThemeData theme) {
