@@ -141,10 +141,10 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   const SwitchModel(
-    title: '悬浮底栏',
+    title: '悬浮底栏（液态玻璃）',
     leading: Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
-    defaultVal: false,
+    defaultVal: true,
     needReboot: true,
   ),
   SwitchModel(

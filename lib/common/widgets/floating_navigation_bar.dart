@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +75,17 @@ class FloatingNavigationBar extends StatelessWidget {
         navigationBarTheme.labelBehavior ??
         defaults.labelBehavior!;
 
+    final tint = ElevationOverlay.applySurfaceTint(
+      backgroundColor ??
+          navigationBarTheme.backgroundColor ??
+          defaults.backgroundColor!,
+      surfaceTintColor ??
+          navigationBarTheme.surfaceTintColor ??
+          defaults.surfaceTintColor,
+      elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
+    );
+    final isDark = Theme.of(context).colorScheme.isDark;
+
     return ViewSafeArea.horizontal(
       bottom: true,
       minBottom: bottomPadding,
@@ -80,50 +93,84 @@ class FloatingNavigationBar extends StatelessWidget {
         height: _kNavigationHeight,
         width: destinations.length * _kIndicatorWidth,
         child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: ElevationOverlay.applySurfaceTint(
-              backgroundColor ??
-                  navigationBarTheme.backgroundColor ??
-                  defaults.backgroundColor!,
-              surfaceTintColor ??
-                  navigationBarTheme.surfaceTintColor ??
-                  defaults.surfaceTintColor,
-              elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
-            ),
-            shape: RoundedSuperellipseBorder(
-              side: defaults.borderSide,
-              borderRadius: _kBorderRadius,
-            ),
+          // 投影画在裁剪区域之外，让玻璃浮起来
+          decoration: const ShapeDecoration(
+            shape: _kNavigationShape,
+            shadows: [
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 24,
+                offset: Offset(0, 8),
+                blurStyle: BlurStyle.outer,
+              ),
+            ],
           ),
-          child: Padding(
-            padding: _kIndicatorPadding,
-            child: Row(
-              crossAxisAlignment: .stretch,
-              children: <Widget>[
-                for (int i = 0; i < destinations.length; i++)
-                  Expanded(
-                    child: _SelectableAnimatedBuilder(
-                      duration: animationDuration,
-                      isSelected: i == selectedIndex,
-                      builder: (context, animation) {
-                        return _NavigationDestinationInfo(
-                          index: i,
-                          selectedIndex: selectedIndex,
-                          totalNumberOfDestinations: destinations.length,
-                          selectedAnimation: animation,
-                          labelBehavior: effectiveLabelBehavior,
-                          indicatorColor: indicatorColor,
-                          indicatorShape: indicatorShape,
-                          overlayColor: overlayColor,
-                          onTap: _handleTap(i),
-                          labelTextStyle: labelTextStyle,
-                          labelPadding: labelPadding,
-                          child: destinations[i],
-                        );
-                      },
+          child: ClipPath(
+            clipper: const ShapeBorderClipper(shape: _kNavigationShape),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: DecoratedBox(
+                // 半透明底色 + 斜向高光
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color.alphaBlend(
+                        Colors.white.withValues(alpha: isDark ? 0.12 : 0.45),
+                        tint.withValues(alpha: 0.45),
+                      ),
+                      tint.withValues(alpha: 0.35),
+                      tint.withValues(alpha: 0.55),
+                    ],
+                  ),
+                ),
+                child: DecoratedBox(
+                  // 边缘反光
+                  position: DecorationPosition.foreground,
+                  decoration: ShapeDecoration(
+                    shape: RoundedSuperellipseBorder(
+                      side: BorderSide(
+                        color: Colors.white.withValues(
+                          alpha: isDark ? 0.18 : 0.7,
+                        ),
+                      ),
+                      borderRadius: _kBorderRadius,
                     ),
                   ),
-              ],
+                child: Padding(
+                  padding: _kIndicatorPadding,
+                  child: Row(
+                    crossAxisAlignment: .stretch,
+                    children: <Widget>[
+                      for (int i = 0; i < destinations.length; i++)
+                        Expanded(
+                          child: _SelectableAnimatedBuilder(
+                            duration: animationDuration,
+                            isSelected: i == selectedIndex,
+                            builder: (context, animation) {
+                              return _NavigationDestinationInfo(
+                                index: i,
+                                selectedIndex: selectedIndex,
+                                totalNumberOfDestinations: destinations.length,
+                                selectedAnimation: animation,
+                                labelBehavior: effectiveLabelBehavior,
+                                indicatorColor: indicatorColor,
+                                indicatorShape: indicatorShape,
+                                overlayColor: overlayColor,
+                                onTap: _handleTap(i),
+                                labelTextStyle: labelTextStyle,
+                                labelPadding: labelPadding,
+                                child: destinations[i],
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                ),
+              ),
             ),
           ),
         ),
@@ -714,10 +761,6 @@ class _NavigationBarDefaultsM3 extends NavigationBarThemeData {
   final BuildContext context;
   late final _colors = Theme.of(context).colorScheme;
   late final _textTheme = Theme.of(context).textTheme;
-
-  BorderSide get borderSide => _colors.isDark
-      ? const BorderSide(color: Color(0x08FFFFFF))
-      : const BorderSide(color: Color(0x08000000));
 
   @override
   Color? get backgroundColor => _colors.surfaceContainer;
