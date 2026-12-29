@@ -223,7 +223,8 @@ $FlexibleSpaceBarPatchMaterial = "lib/scripts/material/flexible_space_bar.patch"
 
 $patches_material = @($ModalBarrierPatchMaterial, $NavigationDrawerPatchMaterial, $PopupMenuPatchMaterial,
                     $FABPatchMaterial, $TextFieldPatchMaterial, $ScaffoldPatchMaterial, $TabsPatchMaterial,
-                    $HeroControllerPatchMaterial, $AppBarPatchMaterial, $FlexibleSpaceBarPatchMaterial)
+                    $HeroControllerPatchMaterial, $AppBarPatchMaterial, $FlexibleSpaceBarPatchMaterial,
+                    "lib/scripts/material/liquid_glass_widget.patch")
 
 $PubCacheDir = "~/.pub-cache"
 
