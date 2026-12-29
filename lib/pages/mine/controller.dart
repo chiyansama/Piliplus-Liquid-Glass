@@ -186,7 +186,7 @@ class MineController extends GetxController with AccountMixin {
           );
           return GlassPanel(
             color: theme.colorScheme.secondaryContainer,
-            alpha: 0.6,
+            alpha: 0.4,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             plainRadius: BorderRadius.zero,
             child: ViewSafeArea.bottom(
@@ -261,7 +261,7 @@ class MineController extends GetxController with AccountMixin {
           final theme = Theme.of(context);
           return GlassPanel(
             color: theme.colorScheme.secondaryContainer,
-            alpha: 0.6,
+            alpha: 0.4,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             plainRadius: BorderRadius.zero,
             child: ViewSafeArea.bottom(
