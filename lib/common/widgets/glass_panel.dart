@@ -103,7 +103,7 @@ class GlassSearchCapsule extends StatelessWidget {
       child: ClipPath(
         clipper: const ShapeBorderClipper(shape: StadiumBorder()),
         child: LiquidGlass(
-          blur: 0.5,
+          blur: 3,
           topRadius: height / 2,
           bottomRadius: height / 2,
           child: Material(
@@ -146,7 +146,7 @@ class GlassAvatarPlate extends StatelessWidget {
             Positioned.fill(
               child: ClipOval(
                 child: LiquidGlass(
-                  blur: 0.5,
+                  blur: 3,
                   topRadius: 22,
                   bottomRadius: 22,
                   child: DecoratedBox(

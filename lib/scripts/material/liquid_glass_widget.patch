@@ -11,7 +11,7 @@ new file mode 100644
 +
 +/// Tint over the glass. Kept low so the refraction stays visible; dark
 +/// surfaces need a bit more to keep text readable.
-+double glassAlpha(Color color) => color.computeLuminance() < 0.3 ? 0.25 : 0.1;
++double glassAlpha(Color color) => color.computeLuminance() < 0.3 ? 0.35 : 0.18;
 +
 +/// Loaded once, from the app bundle. Stays null when unsupported.
 +final ValueNotifier<FragmentProgram?> _program = () {
@@ -34,7 +34,7 @@ new file mode 100644
 +    required this.child,
 +    this.topRadius = 26,
 +    this.bottomRadius = 26,
-+    this.blur = 1.5,
++    this.blur = 10,
 +  });
 +
 +  final Widget child;
