@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/capsule_tab_indicator.dart';
 import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
@@ -161,8 +162,22 @@ abstract final class ThemeUtils {
                 borderRadius: Style.bottomSheetRadius,
               ),
       ),
-      // ignore: deprecated_member_use
-      sliderTheme: const SliderThemeData(year2023: false),
+      tabBarTheme: isIOS
+          ? TabBarThemeData(
+              indicator: CapsuleTabIndicator(
+                color: colorScheme.primary.withValues(alpha: 0.12),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: colorScheme.primary,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
+              splashBorderRadius: const BorderRadius.all(Radius.circular(18)),
+            )
+          : null,
+      sliderTheme: isIOS
+          ? _appleSliderTheme(colorScheme)
+          // ignore: deprecated_member_use
+          : const SliderThemeData(year2023: false),
       tooltipTheme: TooltipThemeData(
         textStyle: TextStyle(
           fontSize: 14,
@@ -260,6 +275,26 @@ abstract final class ThemeUtils {
       tertiaryFixedDim: const Color(0xFFA8D1FF),
       onTertiaryFixed: const Color(0xFF001B3D),
       onTertiaryFixedVariant: const Color(0xFF00458C),
+    );
+  }
+
+  /// iOS 样式滑块：细轨道、带阴影的白色圆钮
+  static SliderThemeData _appleSliderTheme(ColorScheme colorScheme) {
+    return SliderThemeData(
+      // ignore: deprecated_member_use
+      year2023: false,
+      trackHeight: 4,
+      trackGap: 0,
+      trackShape: const RoundedRectSliderTrackShape(),
+      activeTrackColor: colorScheme.primary,
+      inactiveTrackColor: colorScheme.surfaceContainerHighest,
+      thumbColor: const Color(0xFFFFFFFF),
+      thumbShape: const RoundSliderThumbShape(
+        enabledThumbRadius: 12,
+        elevation: 4,
+        pressedElevation: 6,
+      ),
+      overlayShape: SliderComponentShape.noOverlay,
     );
   }
 

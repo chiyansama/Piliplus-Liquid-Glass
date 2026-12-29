@@ -1,4 +1,5 @@
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 class SearchText extends StatelessWidget {
@@ -35,6 +36,12 @@ class SearchText extends StatelessWidget {
   Widget build(BuildContext context) {
     late final colorScheme = ColorScheme.of(context);
     final hasLongPress = onLongPress != null;
+    // iOS 上默认做成胶囊；调用方指定了圆角时保持原样
+    final borderRadius =
+        defaultTargetPlatform == TargetPlatform.iOS &&
+            this.borderRadius == const BorderRadius.all(Radius.circular(6))
+        ? const BorderRadius.all(Radius.circular(16))
+        : this.borderRadius;
     return Material(
       color: bgColor ?? colorScheme.onInverseSurface,
       borderRadius: borderRadius,
