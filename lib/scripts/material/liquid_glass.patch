@@ -144,6 +144,7 @@ index 2fb4f41..8b87384 100644
    @override
 diff --git a/lib/src/glass_surface.dart b/lib/src/glass_surface.dart
 new file mode 100644
+index 0000000..237621e
 --- /dev/null
 +++ b/lib/src/glass_surface.dart
 @@ -0,0 +1,29 @@
@@ -177,7 +178,7 @@ new file mode 100644
 +  );
 +}
 diff --git a/lib/src/popup_menu.dart b/lib/src/popup_menu.dart
-index a1d71f2..7941733 100644
+index a1d71f2..03927fa 100644
 --- a/lib/src/popup_menu.dart
 +++ b/lib/src/popup_menu.dart
 @@ -19,6 +19,7 @@ import 'colors.dart';
@@ -188,13 +189,19 @@ index a1d71f2..7941733 100644
  import 'icon_button.dart';
  import 'icons.dart';
  import 'ink_well.dart';
-@@ -799,12 +800,14 @@ class _PopupMenuState<T> extends State<_PopupMenu<T>> {
+@@ -798,13 +799,19 @@ class _PopupMenuState<T> extends State<_PopupMenu<T>> {
+       animation: widget.route.animation!,
        builder: (BuildContext context, Widget? child) {
          return FadeTransition(
-           opacity: opacity.animate(widget.route.animation!),
+-          opacity: opacity.animate(widget.route.animation!),
 -          child: Material(
 -            shape: widget.route.shape ?? popupMenuTheme.shape ?? defaults.shape,
 -            color: widget.route.color ?? popupMenuTheme.color ?? defaults.color,
++          // Glass cannot sample what is behind it from inside an opacity layer,
++          // so a glass menu only grows and shrinks instead of fading.
++          opacity: useGlass(widget.route.color ?? popupMenuTheme.color ?? defaults.color)
++              ? kAlwaysCompleteAnimation
++              : opacity.animate(widget.route.animation!),
 +          child: _glassMenu(
 +            context,
 +            (ShapeBorder? shape, Color? color, double? elevation) => Material(
@@ -207,7 +214,7 @@ index a1d71f2..7941733 100644
              shadowColor:
                  widget.route.shadowColor ?? popupMenuTheme.shadowColor ?? defaults.shadowColor,
              surfaceTintColor:
-@@ -818,11 +821,30 @@ class _PopupMenuState<T> extends State<_PopupMenu<T>> {
+@@ -818,11 +825,30 @@ class _PopupMenuState<T> extends State<_PopupMenu<T>> {
                child: child,
              ),
            ),

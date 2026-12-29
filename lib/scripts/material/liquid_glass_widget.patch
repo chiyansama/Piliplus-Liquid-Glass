@@ -9,9 +9,9 @@ new file mode 100644
 +import 'package:flutter/rendering.dart';
 +import 'package:flutter/widgets.dart';
 +
-+/// Tint over the glass. Kept low so the refraction stays visible; dark
-+/// surfaces need a bit more to keep text readable.
-+double glassAlpha(Color color) => color.computeLuminance() < 0.3 ? 0.35 : 0.18;
++/// Tint over text-bearing glass. High enough that a dark video behind a light
++/// panel (or the reverse) does not swallow the text.
++double glassAlpha(Color color) => color.computeLuminance() < 0.3 ? 0.65 : 0.72;
 +
 +/// Loaded once, from the app bundle. Stays null when unsupported.
 +final ValueNotifier<FragmentProgram?> _program = () {

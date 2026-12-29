@@ -54,6 +54,8 @@ void main() {
 
   // 边缘轻微色散
   float spread = 0.10 * bend;
+  // 淡入淡出时可能采不到背景（全透明），要保留透明度，否则会闪黑
+  float alpha = sampleAt(p + offset, origin).a;
   vec3 color;
   color.r = sampleAt(p + offset * (1.0 + spread), origin).r;
   color.g = sampleAt(p + offset, origin).g;
@@ -65,14 +67,15 @@ void main() {
 
   // 高光：左上强、右下弱，不做整圈白边
   float ang = atan(n.y, n.x);
-  float a = (ang + 2.38) / 0.75;
-  float b = (ang - 0.76) / 0.75;
+  // 角度差要绕圈计算：atan 在左边框中点从 -π 跳到 π，直接相减会断层
+  float a = atan(sin(ang + 2.38), cos(ang + 2.38)) / 0.75;
+  float b = atan(sin(ang - 0.76), cos(ang - 0.76)) / 0.75;
   float light = exp(-a * a) * 0.95 + exp(-b * b) * 0.65;
   float h = (dist + 1.0 * uDpr) / (0.9 * uDpr);
   float hairline = exp(-h * h);
   float glow = bend * 0.22;
-  color = mix(color, vec3(1.0),
+  color = mix(color, vec3(alpha),
               clamp(hairline * (0.18 + light) + glow * light, 0.0, 0.85));
 
-  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+  fragColor = vec4(clamp(color, 0.0, alpha), alpha);
 }
