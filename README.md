@@ -52,6 +52,7 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 - **悬浮底栏玻璃化**：`lib/common/widgets/floating_navigation_bar.dart` 改为磨砂玻璃质感（背景模糊 + 描边/阴影），并**默认开启**（上游默认关闭）。可在「设置 → 样式 → 悬浮底栏（液态玻璃）」中关闭。各平台通用。
 - **iOS 26+ 原生底栏**：新增 `lib/common/widgets/native_glass_tab_bar.dart`，并在 `ios/Runner/AppDelegate.swift` 中以 PlatformView 承载系统 `UITabBar`，在 iOS 26 及以上获得系统原生的液态玻璃外观（含选中态与角标）；iOS 26 以下自动回退为 Flutter 绘制的玻璃底栏。需要在 Xcode 26 及以上版本编译。
 - **玻璃弹窗 / 底部面板 / FAB / SnackBar**：新增 `lib/scripts/material/liquid_glass.patch`，为 `material_ui` 的 `BottomSheet`、`Dialog`、`FloatingActionButton` 与浮动 `SnackBar` 增加玻璃表面（`lib/src/glass_surface.dart`）：18px 背景模糊叠加饱和度提升（接近系统底栏）、42% 底色透明度、1px 白色描边。仅 iOS 且底色不透明时生效，由 `lib/scripts/patch.ps1 iOS` 在构建时应用到 Pub 依赖。**必须经构建脚本打补丁后才能看到该效果**，直接 `flutter run` 不会包含该补丁。
+- **折射玻璃着色器**：新增 `shaders/liquid_glass.frag` 与 `lib/scripts/material/liquid_glass_widget.patch`，在 `material_ui` 中提供 `LiquidGlassWidget`：对玻璃区域背后的画面做边缘折射采样；同时调低模拟玻璃的底色透明度，并避免背景文字透出影响可读性。用于在 iOS 26 以下或无法使用系统原生玻璃时保持接近液态玻璃的观感，同样由 `lib/scripts/patch.ps1 iOS` 在构建时应用。
 - **通用玻璃面板与胶囊搜索框**：新增 `lib/common/widgets/glass_panel.dart`，统一提供玻璃悬浮面板与胶囊样式，覆盖 Toast、加载指示、浮动操作菜单、视频控制/弹幕面板、文本输入面板、各搜索页的胶囊搜索框，以及头像背后的圆形玻璃底板；iOS 上登录弹窗同时修正了键盘弹出时的位置。
 - **登录浮窗与滑轨滑块**：登录页改为居中的悬浮玻璃窗（`LoginPageController.showLogin` 使用 `showDialog` + 玻璃 `Dialog`），不再跳转到独立页面；顶部登录方式切换改为 `CupertinoSlidingSegmentedControl` 滑轨滑块（无图标），支持点击与左右滑动切换。登录成功后，新账号会自动用于全部账号用途。
 - **评论长按玻璃菜单**：`lib/pages/video/reply/widgets/reply_item_grpc.dart` 中，iOS 上的评论“更多”菜单改为浮动的玻璃操作菜单，不再从底部弹出；其他平台保持底部弹窗。
@@ -62,6 +63,7 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 - 新增「苹果原生配色」开关（「设置 → 样式 → 苹果原生配色」，仅 iOS 生效，默认开启）：使用 iOS 系统蓝/红/绿、分组灰与深浅表面色；开启时导航栏标题居中，深色模式下浮层使用比背景亮一级的灰色。关闭后回退到「应用主题」中的原有配色。
 - iOS 上的开关采用系统风格主题（开启为绿色轨道 + 白色圆钮，关闭为浅灰轨道）。
+- **胶囊 Tab 指示器、iOS 风格滑块与胶囊搜索标签**：新增 `lib/common/widgets/capsule_tab_indicator.dart`，iOS 上 Tab 选中态使用半透明胶囊背景替代下划线；`lib/utils/theme_utils.dart` 为 iOS 配置细轨道、带阴影白色圆钮的滑块主题；`lib/pages/search/widgets/search_text.dart` 中 iOS 默认采用胶囊圆角搜索标签（调用方显式指定圆角时保持原样）。
 
 ### 默认值调整（均可于设置中修改）
 
@@ -99,9 +101,9 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ## 下载
 
-本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre2-L1.2.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
+本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre2-L1.3.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
 
-发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.1` → `L1.2`），改动较多的大版本更新才递增主版本（如 `L2.0`）。例如 `2.2.2-pre2-L1.2` 表示基于上游 `2.2.2-pre2` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。由于 iOS 仅接受纯数字点分的版本号，App 内部版本号（`CFBundleShortVersionString` 与 `CFBundleVersion`）按对应数字格式写入，如 `2.2.2-pre2-L1.2` 对应 `2.2.2.1.2`。
+发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.2` → `L1.3`），改动较多的大版本更新才递增主版本（如 `L2.0`）。例如 `2.2.2-pre2-L1.3` 表示基于上游 `2.2.2-pre2` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。由于 iOS 仅接受纯数字点分的版本号，App 内部版本号（`CFBundleShortVersionString` 与 `CFBundleVersion`）按对应数字格式写入，如 `2.2.2-pre2-L1.3` 对应 `2.2.2.1.3`。
 
 如需自行编译或交由 App Store 签名分发，请按下方说明构建。如需上游官方发布的安装包，请前往 [上游 Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases)。
 
@@ -163,7 +165,7 @@ bash sync_upstream.sh
 - 本项目（含本分支的全部修改）以 **GNU GPL v3.0** 发布，许可全文见 [LICENSE](LICENSE)。依据 GPLv3 第 5 条，修改内容已在[本分支的改动](#本分支的改动)中列明，并完整保留在 Git 历史中。
 - 分发本项目的二进制产物（例如自行打包的 IPA/APK）时，须同时以 GPLv3 提供或指明对应的完整源码（即本仓库对应的提交或标签），并随附 `LICENSE` 全文。
 - 不得在 GPLv3 之外附加限制（例如“禁止商用”“禁止二次分发”“仅限个人使用”）。本软件允许商用与再分发，但须遵守许可证及适用法律。
-- 第三方组件：Flutter SDK 及其经补丁修改的文件遵循 BSD-3-Clause；`assets/shaders` 下的着色器遵循 MIT（见各自目录中的 LICENSE），版权归各自作者所有；`third_party/piliplus_share` 为上游依赖 `piliplus_share` 的本地副本，版权归其原作者所有。
+- 第三方组件：Flutter SDK 及其经补丁修改的文件遵循 BSD-3-Clause；`assets/shaders` 下的着色器遵循 MIT（见各自目录中的 LICENSE），版权归各自作者所有；`shaders/liquid_glass.frag` 为本分支新增，随本仓库以 GPLv3 发布；`third_party/piliplus_share` 为上游依赖 `piliplus_share` 的本地副本，版权归其原作者所有。
 - 名称与商标：PiliPlus 名称与 logo 来自上游项目；哔哩哔哩 / bilibili 的名称、标识与内容归其权利人所有。本分支是第三方客户端，与官方无关，不提供任何官方付费内容的破解。
 - 本分支的修改按“现状（AS IS）”提供，不附带任何明示或暗示的担保。
 
