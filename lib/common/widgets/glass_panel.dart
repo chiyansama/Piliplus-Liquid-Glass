@@ -1,25 +1,13 @@
-import 'dart:ui' show ColorFilter, ImageFilter;
-
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
+// 由 lib/scripts/material/liquid_glass_widget.patch 添加
+// ignore: implementation_imports
+import 'package:material_ui/src/liquid_glass.dart';
 
 /// 是否使用 iOS 风格的玻璃和居中悬浮窗
 bool get useIosGlass => defaultTargetPlatform == .iOS;
 
-/// 与 lib/scripts/material/liquid_glass.patch 里的数值保持一致
-const double kGlassAlpha = 0.42;
 const Color kGlassBarrierColor = Color(0x26000000);
-
-/// 模糊 + 提高饱和度，接近系统 Dock 的观感
-final ImageFilter _glassFilter = ImageFilter.compose(
-  outer: const ColorFilter.matrix(<double>[
-    1.4722, -0.4290, -0.0433, 0, 0, //
-    -0.1278, 1.1710, -0.0433, 0, 0, //
-    -0.1278, -0.4290, 1.5567, 0, 0, //
-    0, 0, 0, 1, 0, //
-  ]),
-  inner: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-);
 
 /// 视频页里的悬浮面板底板，非 iOS 保持原来的不透明样式
 class GlassPanel extends StatelessWidget {
@@ -29,7 +17,7 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.borderRadius = const BorderRadius.all(Radius.circular(26)),
     this.plainRadius = const BorderRadius.all(Radius.circular(12)),
-    this.alpha = kGlassAlpha,
+    this.alpha,
   });
 
   final Color color;
@@ -37,7 +25,9 @@ class GlassPanel extends StatelessWidget {
 
   /// 非 iOS 时的圆角
   final BorderRadius plainRadius;
-  final double alpha;
+
+  /// 底色不透明度，默认按深浅自动选择
+  final double? alpha;
   final Widget child;
 
   @override
@@ -50,17 +40,15 @@ class GlassPanel extends StatelessWidget {
         child: child,
       );
     }
-    final shape = RoundedSuperellipseBorder(
-      borderRadius: borderRadius,
-      side: const BorderSide(color: Color(0x59FFFFFF)),
-    );
+    final shape = RoundedSuperellipseBorder(borderRadius: borderRadius);
     return ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
-      child: BackdropFilter(
-        filter: _glassFilter,
+      child: LiquidGlass(
+        topRadius: borderRadius.topLeft.x,
+        bottomRadius: borderRadius.bottomLeft.x,
         child: Material(
           clipBehavior: Clip.antiAlias,
-          color: color.withValues(alpha: alpha),
+          color: color.withValues(alpha: alpha ?? glassAlpha(color)),
           shape: shape,
           child: child,
         ),
@@ -114,8 +102,10 @@ class GlassSearchCapsule extends StatelessWidget {
       // 不加阴影：顶栏高度有限，阴影会被下方内容切出一条断层
       child: ClipPath(
         clipper: const ShapeBorderClipper(shape: StadiumBorder()),
-        child: BackdropFilter(
-          filter: _glassFilter,
+        child: LiquidGlass(
+          blur: 3,
+          topRadius: height / 2,
+          bottomRadius: height / 2,
           child: Material(
             color: scheme.onSurface.withValues(alpha: 0.05),
             shape: shape,
@@ -155,12 +145,14 @@ class GlassAvatarPlate extends StatelessWidget {
           children: [
             Positioned.fill(
               child: ClipOval(
-                child: BackdropFilter(
-                  filter: _glassFilter,
+                child: LiquidGlass(
+                  blur: 3,
+                  topRadius: 22,
+                  bottomRadius: 22,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       shape: CircleBorder(side: hairline),
-                      color: scheme.surface.withValues(alpha: 0.75),
+                      color: scheme.surface.withValues(alpha: 0.3),
                     ),
                   ),
                 ),

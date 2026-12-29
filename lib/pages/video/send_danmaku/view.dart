@@ -145,7 +145,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
           constraints: const BoxConstraints(maxWidth: 450),
           child: GlassPanel(
             color: theme.colorScheme.surface,
-            alpha: 0.6,
+            alpha: 0.4,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             plainRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: Column(

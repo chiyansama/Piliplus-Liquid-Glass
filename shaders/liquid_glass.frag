@@ -1,0 +1,78 @@
+#version 460 core
+#include <flutter/runtime_effect.glsl>
+
+precision highp float;
+
+// 前两项由引擎自动填写：输入图像尺寸和内容
+uniform vec2 uSize;
+// 玻璃在屏幕上的位置和尺寸（物理像素）
+uniform vec4 uRect;
+// 上边两角、下边两角的圆角半径
+uniform vec2 uRadii;
+uniform float uDpr;
+uniform sampler2D uTexture;
+
+out vec4 fragColor;
+
+vec4 sampleAt(vec2 p, vec2 origin) {
+  vec2 uv = clamp((p + origin) / uSize, vec2(0.0), vec2(1.0));
+#ifdef IMPELLER_TARGET_OPENGLES
+  uv.y = 1.0 - uv.y;
+#endif
+  return texture(uTexture, uv);
+}
+
+void main() {
+  // 输入比玻璃大时是整屏坐标，否则是玻璃自身坐标
+  vec2 origin = vec2(0.0);
+  if (uSize.x > uRect.z + 2.0 || uSize.y > uRect.w + 2.0) {
+    origin = uRect.xy;
+  }
+  vec2 p = FlutterFragCoord().xy - origin;
+  vec2 halfSize = uRect.zw * 0.5;
+  vec2 c = p - halfSize;
+  float radius = min(c.y < 0.0 ? uRadii.x : uRadii.y, min(halfSize.x, halfSize.y));
+
+  // 圆角矩形的有向距离和法线
+  vec2 q = abs(c) - (halfSize - radius);
+  float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+  vec2 n;
+  if (q.x > 0.0 && q.y > 0.0) {
+    n = normalize(q);
+  } else if (q.x > q.y) {
+    n = vec2(1.0, 0.0);
+  } else {
+    n = vec2(0.0, 1.0);
+  }
+  n *= vec2(c.x < 0.0 ? -1.0 : 1.0, c.y < 0.0 ? -1.0 : 1.0);
+
+  // 折射：越靠边弯得越厉害，中心只有很轻的放大
+  float bezel = min(22.0 * uDpr, min(halfSize.x, halfSize.y));
+  float t = clamp(1.0 + dist / bezel, 0.0, 1.0);
+  float bend = t * t * t;
+  vec2 offset = -n * bend * bezel * 0.9 - c * 0.015;
+
+  // 边缘轻微色散
+  float spread = 0.10 * bend;
+  vec3 color;
+  color.r = sampleAt(p + offset * (1.0 + spread), origin).r;
+  color.g = sampleAt(p + offset, origin).g;
+  color.b = sampleAt(p + offset * (1.0 - spread), origin).b;
+
+  // 提高饱和度，避免发灰
+  float gray = dot(color, vec3(0.299, 0.587, 0.114));
+  color = mix(vec3(gray), color, 1.35);
+
+  // 高光：左上强、右下弱，不做整圈白边
+  float ang = atan(n.y, n.x);
+  float a = (ang + 2.38) / 0.75;
+  float b = (ang - 0.76) / 0.75;
+  float light = exp(-a * a) * 0.95 + exp(-b * b) * 0.65;
+  float h = (dist + 1.0 * uDpr) / (0.9 * uDpr);
+  float hairline = exp(-h * h);
+  float glow = bend * 0.22;
+  color = mix(color, vec3(1.0),
+              clamp(hairline * (0.18 + light) + glow * light, 0.0, 0.85));
+
+  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}
