@@ -24,7 +24,7 @@ class _CapsulePainter extends BoxPainter {
     final rect = Rect.fromCenter(
       center: area.center,
       width: area.width - 4,
-      height: min(30, area.height - 6),
+      height: min(30.0, area.height - 6),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
