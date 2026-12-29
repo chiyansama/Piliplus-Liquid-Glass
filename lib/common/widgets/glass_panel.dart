@@ -46,6 +46,7 @@ class GlassPanel extends StatelessWidget {
       child: LiquidGlass(
         topRadius: borderRadius.topLeft.x,
         bottomRadius: borderRadius.bottomLeft.x,
+        surface: color,
         child: Material(
           clipBehavior: Clip.antiAlias,
           color: color.withValues(alpha: alpha ?? glassAlpha(color)),
