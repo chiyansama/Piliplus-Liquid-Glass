@@ -10,6 +10,8 @@ uniform vec4 uRect;
 // 上边两角、下边两角的圆角半径
 uniform vec2 uRadii;
 uniform float uDpr;
+// 明暗适配：正数是浅色面板的亮度下限，负数是深色面板的亮度上限，0 不处理
+uniform float uTone;
 uniform sampler2D uTexture;
 
 out vec4 fragColor;
@@ -54,6 +56,8 @@ void main() {
 
   // 边缘轻微色散
   float spread = 0.10 * bend;
+  // 淡入淡出时可能采不到背景（全透明），要保留透明度，否则会闪黑
+  float alpha = sampleAt(p + offset, origin).a;
   vec3 color;
   color.r = sampleAt(p + offset * (1.0 + spread), origin).r;
   color.g = sampleAt(p + offset, origin).g;
@@ -63,16 +67,26 @@ void main() {
   float gray = dot(color, vec3(0.299, 0.587, 0.114));
   color = mix(vec3(gray), color, 1.35);
 
+  // 仿 iOS：不靠厚白底，只压缩背景的明暗范围。亮度挪到可读区间，颜色保留
+  float lum = dot(color, vec3(0.299, 0.587, 0.114));
+  if (uTone > 0.0) {
+    float target = uTone * alpha + (1.0 - uTone) * lum;
+    color = vec3(target) + (color - vec3(lum)) * 0.8;
+  } else if (uTone < 0.0) {
+    color *= -uTone;
+  }
+
   // 高光：左上强、右下弱，不做整圈白边
   float ang = atan(n.y, n.x);
-  float a = (ang + 2.38) / 0.75;
-  float b = (ang - 0.76) / 0.75;
+  // 角度差要绕圈计算：atan 在左边框中点从 -π 跳到 π，直接相减会断层
+  float a = atan(sin(ang + 2.38), cos(ang + 2.38)) / 0.75;
+  float b = atan(sin(ang - 0.76), cos(ang - 0.76)) / 0.75;
   float light = exp(-a * a) * 0.95 + exp(-b * b) * 0.65;
   float h = (dist + 1.0 * uDpr) / (0.9 * uDpr);
   float hairline = exp(-h * h);
   float glow = bend * 0.22;
-  color = mix(color, vec3(1.0),
+  color = mix(color, vec3(alpha),
               clamp(hairline * (0.18 + light) + glow * light, 0.0, 0.85));
 
-  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+  fragColor = vec4(clamp(color, 0.0, alpha), alpha);
 }
