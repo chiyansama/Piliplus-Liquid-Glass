@@ -36,9 +36,14 @@ try {
         $versionName = $iosVersionMatch.Matches[0].Groups[1].Value
     }
 
+    # GitHub release tag of this fork, shown on the About page
+    $releaseMatch = Select-String -Path 'ios/Flutter/Release.xcconfig' -Pattern '^\s*FORK_RELEASE\s*=\s*(\S+)' | Select-Object -First 1
+    $releaseTag = if ($null -ne $releaseMatch) { $releaseMatch.Matches[0].Groups[1].Value } else { '' }
+
     $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
 
     $data = @{
+        'pili.release' = $releaseTag
         'pili.name' = $versionName
         'pili.code' = $versionCode
         'pili.hash' = $commitHash

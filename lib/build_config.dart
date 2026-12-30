@@ -8,6 +8,9 @@ abstract final class BuildConfig {
     defaultValue: 'SNAPSHOT',
   );
 
+  /// 本分支在 GitHub 发布页上的版本号
+  static const String releaseTag = String.fromEnvironment('pili.release');
+
   static const int buildTime = int.fromEnvironment('pili.time');
   static const String commitHash = String.fromEnvironment(
     'pili.hash',
