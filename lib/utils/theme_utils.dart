@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:PiliPlus/common/widgets/capsule_tab_indicator.dart';
 import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -7,6 +9,24 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/foundation.dart' show PlatformDispatcher, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
+
+class ThemeExt extends ThemeExtension<ThemeExt> {
+  final FontWeight bold;
+
+  const ThemeExt({this.bold = .bold});
+
+  @override
+  ThemeExt copyWith({FontWeight? bold}) {
+    return ThemeExt(bold: bold ?? this.bold);
+  }
+
+  @override
+  ThemeExt lerp(ThemeExtension<ThemeExt>? other, double t) {
+    if (other is! ThemeExt) return this;
+
+    return ThemeExt(bold: bold);
+  }
+}
 
 abstract final class ThemeUtils {
   static late ThemeData lightTheme;
@@ -35,7 +55,25 @@ abstract final class ThemeUtils {
     bool isDark = false,
   }) {
     final fontWeight = Pref.appFontWeight;
-    final fontFamily = FontUtils.fontFamily;
+    final customFont = FontUtils.fontFamily;
+    // TODO: remove in next flutter stable
+    // https://github.com/flutter/flutter/issues/196630
+    // On iOS, leaving fontFamily null resolves Material 3's 'CupertinoSystemText',
+    // which CoreText does not recognize and falls back through Helvetica per CJK
+    // character (~138x slower TextPainter.layout() on iOS 27.2.1, causing 80-220ms
+    // flushLayout() stalls during scrolling). Defaulting to 'PingFang SC' with
+    // native CJK fallbacks avoids CoreText fallback while preserving iOS typography.
+    final fontFamily = customFont ?? (Platform.isIOS ? 'PingFang SC' : null);
+    final fontFamilyFallback = Platform.isIOS
+        ? (customFont != null
+              ? const [
+                  'PingFang SC',
+                  'PingFang TC',
+                  'PingFang HK',
+                  '.AppleSystemUIFont',
+                ]
+              : const ['PingFang TC', 'PingFang HK', '.AppleSystemUIFont'])
+        : null;
 
     TextTheme? textTheme;
     if (fontWeight != .normal) {
@@ -79,6 +117,7 @@ abstract final class ThemeUtils {
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -90,6 +129,7 @@ abstract final class ThemeUtils {
           fontSize: 16,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
       ),
@@ -109,6 +149,7 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.secondaryContainer,
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
           color: colorScheme.onSecondaryContainer,
         ),
@@ -140,6 +181,7 @@ abstract final class ThemeUtils {
           fontSize: 18,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
         backgroundColor: overlayColor,
@@ -183,6 +225,7 @@ abstract final class ThemeUtils {
           fontSize: 14,
           color: Colors.white,
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
@@ -218,6 +261,9 @@ abstract final class ThemeUtils {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         },
       ),
+      extensions: [
+        fontWeight == .normal ? const ThemeExt() : ThemeExt(bold: fontWeight),
+      ],
     );
     if (isDark && Pref.isPureBlackTheme) {
       return darkenTheme(theme);

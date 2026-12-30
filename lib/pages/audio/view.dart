@@ -245,7 +245,8 @@ class _AudioPageState extends State<AudioPage> {
       isScrollControlled: true,
       constraints: const BoxConstraints(),
       builder: (context) {
-        final colorScheme = ColorScheme.of(context);
+        final theme = Theme.of(context);
+        final colorScheme = theme.colorScheme;
         Widget child = CustomScrollView(
           controller: scrollController,
           slivers: [
@@ -297,7 +298,7 @@ class _AudioPageState extends State<AudioPage> {
                           ? TextStyle(
                               fontSize: 14,
                               color: colorScheme.primary,
-                              fontWeight: .bold,
+                              fontWeight: theme.bold,
                             )
                           : const TextStyle(fontSize: 14),
                       TextSpan(
@@ -420,7 +421,8 @@ class _AudioPageState extends State<AudioPage> {
       isScrollControlled: true,
       constraints: const BoxConstraints(),
       builder: (context) {
-        final colorScheme = ColorScheme.of(context);
+        final theme = Theme.of(context);
+        final colorScheme = theme.colorScheme;
         Widget child = CustomScrollView(
           controller: scrollController,
           physics: _onlineController.reachStart
@@ -452,7 +454,7 @@ class _AudioPageState extends State<AudioPage> {
                             ? TextStyle(
                                 fontSize: 14,
                                 color: colorScheme.primary,
-                                fontWeight: .bold,
+                                fontWeight: theme.bold,
                               )
                             : const TextStyle(fontSize: 14),
                       ),
@@ -496,7 +498,7 @@ class _AudioPageState extends State<AudioPage> {
                                 ? TextStyle(
                                     fontSize: 14,
                                     color: colorScheme.primary,
-                                    fontWeight: .bold,
+                                    fontWeight: theme.bold,
                                   )
                                 : TextStyle(
                                     fontSize: 14,
@@ -541,7 +543,7 @@ class _AudioPageState extends State<AudioPage> {
                           ? TextStyle(
                               fontSize: 14,
                               color: colorScheme.primary,
-                              fontWeight: .bold,
+                              fontWeight: theme.bold,
                             )
                           : const TextStyle(fontSize: 14),
                       TextSpan(
@@ -928,6 +930,7 @@ class _AudioPageState extends State<AudioPage> {
                 PageUtils.toVideoPage(
                   cid: audioItem.associatedItem.subId.first.toInt(),
                   aid: audioItem.associatedItem.oid.toInt(),
+                  dimension: null,
                 );
               },
               selectStatus: false,

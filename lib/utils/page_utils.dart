@@ -525,7 +525,7 @@ abstract final class PageUtils {
     int? progress, // milliseconds
     Map? extraArguments,
     bool off = false,
-    Dimension? dimension,
+    required Dimension? dimension,
     int? rootRpId,
     int? secondRpId,
   }) {
@@ -627,6 +627,7 @@ abstract final class PageUtils {
             cover: episode.cover,
             title: episode.title,
             progress: progress,
+            dimension: episode.dimension,
             extraArguments: {
               'pgcItem': response,
               if (viewLater) 'viewLater': true,
@@ -681,6 +682,7 @@ abstract final class PageUtils {
             epId: episode.id!,
             cover: episode.cover,
             progress: progress,
+            dimension: episode.dimension,
             extraArguments: {
               'pgcItem': response,
               if (viewLater) 'viewLater': true,
