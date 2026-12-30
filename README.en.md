@@ -107,9 +107,9 @@ All features below come from the upstream project; this fork adds none besides t
 
 ## Download
 
-[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre2-L2.1.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
+[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L2.2.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
 
-Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre2-L2.1` is a Liquid Glass release of this fork based on upstream `2.2.2-pre2`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre2-L2.1` corresponds to `2.2.2.2.1`.
+Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L2.2` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L2.2` corresponds to `2.2.2.2.2`.
 
 The Releases page keeps **the current and the previous version** (removing the oldest one whenever a new version is published) to make downgrading easier; older builds can be obtained from upstream Releases or by building locally.
 
