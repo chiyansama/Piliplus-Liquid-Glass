@@ -40,10 +40,14 @@ try {
     $releaseMatch = Select-String -Path 'ios/Flutter/Release.xcconfig' -Pattern '^\s*FORK_RELEASE\s*=\s*(\S+)' | Select-Object -First 1
     $releaseTag = if ($null -ne $releaseMatch) { $releaseMatch.Matches[0].Groups[1].Value } else { '' }
 
+    $baseMatch = Select-String -Path 'ios/Flutter/Release.xcconfig' -Pattern '^\s*UPSTREAM_BASE_TIME\s*=\s*(\d+)' | Select-Object -First 1
+    $upstreamTime = if ($null -ne $baseMatch) { [int]$baseMatch.Matches[0].Groups[1].Value } else { 0 }
+
     $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
 
     $data = @{
         'pili.release' = $releaseTag
+        'pili.upstream' = $upstreamTime
         'pili.name' = $versionName
         'pili.code' = $versionCode
         'pili.hash' = $commitHash
