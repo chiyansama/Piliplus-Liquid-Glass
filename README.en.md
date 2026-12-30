@@ -45,6 +45,12 @@ This fork is based on upstream commit [`c29576f`](https://github.com/bggRGjQaUbC
 
 ## Changes in this fork
 
+<!-- fork-release-notes:start -->
+### 2.2.2-pre2-L2.1 更新
+
+- **Video player**：Show video even when mpv sends no size event after reopening (`204fb38`); fix(player): null check for video controller (#3875) (`e5e7255`); fix(video): ignore late play url from a closed or covered video page (#3830) (`1bb155f`)
+<!-- fork-release-notes:end -->
+
 Per GPLv3, the modifications are listed explicitly below (see `git log --oneline c29576f..main` and `git diff c29576f..main` for the full diff):
 
 ### Liquid Glass UI
@@ -101,11 +107,11 @@ All features below come from the upstream project; this fork adds none besides t
 
 ## Download
 
-[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre2-L2.0.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
+[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre2-L2.1.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
 
-Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre2-L2.0` is a Liquid Glass release of this fork based on upstream `2.2.2-pre2`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre2-L2.0` corresponds to `2.2.2.2.0`.
+Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre2-L2.1` is a Liquid Glass release of this fork based on upstream `2.2.2-pre2`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre2-L2.1` corresponds to `2.2.2.2.1`.
 
-The Releases page keeps **the current and the previous version** (e.g. `L1.3` is kept when `L2.0` is published; when `L2.1` is published, `L1.3` is removed and `L2.0` is kept) to make downgrading easier; older builds can be obtained from upstream Releases or by building locally.
+The Releases page keeps **the current and the previous version** (removing the oldest one whenever a new version is published) to make downgrading easier; older builds can be obtained from upstream Releases or by building locally.
 
 To build and sign the app yourself, follow the instructions below. For official upstream builds, see [upstream Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases).
 

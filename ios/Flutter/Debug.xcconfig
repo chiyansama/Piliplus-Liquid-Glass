@@ -1,5 +1,5 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
-// Fork release 2.2.2-pre2-L2.0 -> iOS-compatible numeric version (upstream 2.2.2 + L2.0)
-FLUTTER_BUILD_NAME=2.2.2.2.0
-FLUTTER_BUILD_NUMBER=2.2.2.2.0
+// Fork release 2.2.2-pre2-L2.1 -> iOS-compatible numeric version (upstream 2.2.2 + L2.1)
+FLUTTER_BUILD_NAME=2.2.2.2.1
+FLUTTER_BUILD_NUMBER=2.2.2.2.1

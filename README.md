@@ -45,6 +45,12 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ## 本分支的改动
 
+<!-- fork-release-notes:start -->
+### 2.2.2-pre2-L2.1 更新
+
+- **播放器**：重开视频后即使 mpv 未发送尺寸事件也正常显示画面（`204fb38`）；为视频控制器增加空值检查（#3875）（`e5e7255`）；忽略已关闭或被覆盖视频页面延迟到达的播放地址（#3830）（`1bb155f`）
+<!-- fork-release-notes:end -->
+
 依据 GPLv3，修改内容逐项说明如下（完整差异见 `git log --oneline c29576f..main` 与 `git diff c29576f..main`）：
 
 ### 液态玻璃（Liquid Glass）界面
@@ -101,11 +107,11 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ## 下载
 
-本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre2-L2.0.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
+本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre2-L2.1.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
 
-发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.2` → `L1.3`），改动较多的大版本更新才递增主版本（如 `L1.3` → `L2.0`）。例如 `2.2.2-pre2-L2.0` 表示基于上游 `2.2.2-pre2` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。由于 iOS 仅接受纯数字点分的版本号，App 内部版本号（`CFBundleShortVersionString` 与 `CFBundleVersion`）按对应数字格式写入，如 `2.2.2-pre2-L2.0` 对应 `2.2.2.2.0`。
+发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.2` → `L1.3`），改动较多的大版本更新才递增主版本（如 `L1.3` → `L2.0`）。例如 `2.2.2-pre2-L2.1` 表示基于上游 `2.2.2-pre2` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。由于 iOS 仅接受纯数字点分的版本号，App 内部版本号（`CFBundleShortVersionString` 与 `CFBundleVersion`）按对应数字格式写入，如 `2.2.2-pre2-L2.1` 对应 `2.2.2.2.1`。
 
-Releases 页面同时保留**当前版本与上一版本**两个 IPA（例如发布 `L2.0` 时保留 `L1.3`，下次发布 `L2.1` 时移除 `L1.3`、保留 `L2.0`），方便回退；更早的版本由上游 Releases 或自行编译获得。
+Releases 页面同时保留**当前版本与上一版本**两个 IPA（每次发布新版本时移除更早的那个），方便回退；更早的版本由上游 Releases 或自行编译获得。
 
 如需自行编译或交由 App Store 签名分发，请按下方说明构建。如需上游官方发布的安装包，请前往 [上游 Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases)。
 
