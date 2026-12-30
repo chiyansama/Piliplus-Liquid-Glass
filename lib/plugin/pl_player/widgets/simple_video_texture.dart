@@ -29,6 +29,7 @@ class SimpleVideoState extends State<SimpleVideo> {
       widget.controller.player.state.height > 0;
 
   late final StreamSubscription<(int, int)> _subscription;
+  late final StreamSubscription<Duration> _positionSubscription;
 
   @override
   void initState() {
@@ -37,18 +38,36 @@ class SimpleVideoState extends State<SimpleVideo> {
     // Do not show the video frame until width & height are available.
     // Since [ValueNotifier<Rect?>] inside [VideoController] only gets updated by the render loop (i.e. it will not fire when video's width & height are not available etc.), it's important to handle this separately here.
     _subscription = widget.controller.player.stream.size.listen((value) {
-      final visible = value.$1 > 0 && value.$2 > 0;
-      if (_visible != visible) {
-        _visible = visible;
-        // ignore: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member
-        widget.controller.rect.notifyListeners();
-      }
+      _setVisible(value.$1 > 0 && value.$2 > 0);
     });
+    // 有声音但黑屏：打开新视频时尺寸先被清零，若新旧参数相同，mpv 可能
+    // 不再发送尺寸事件，画面就一直不显示。播放进度在走时直接向 mpv 查询
+    _positionSubscription = widget.controller.player.stream.position.listen(
+      (position) {
+        final player = widget.controller.player;
+        if (_visible || position == Duration.zero || player.disposed) return;
+        final width = int.tryParse(
+          player.getProperty('video-out-params/dw'),
+        );
+        if (width != null && width > 0) {
+          _setVisible(true);
+        }
+      },
+    );
+  }
+
+  void _setVisible(bool visible) {
+    if (_visible != visible) {
+      _visible = visible;
+      // ignore: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member
+      widget.controller.rect.notifyListeners();
+    }
   }
 
   @override
   void dispose() {
     _subscription.cancel();
+    _positionSubscription.cancel();
     super.dispose();
   }
 
