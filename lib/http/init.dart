@@ -7,6 +7,7 @@ import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/retry_interceptor.dart';
 import 'package:PiliPlus/http/user.dart';
+import 'package:PiliPlus/services/clash_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/accounts/account_manager/account_mgr.dart';
@@ -264,7 +265,9 @@ class Request {
     CancelToken? cancelToken,
   }) async {
     try {
-      return await dio.get<T>(
+      // 内置代理重试时走代理客户端
+      final client = Zone.current[ClashService.zoneKey] as Dio? ?? dio;
+      return await client.get<T>(
         url,
         queryParameters: queryParameters,
         options: options,

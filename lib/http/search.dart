@@ -10,6 +10,7 @@ import 'package:PiliPlus/models_new/pagelist/page_item.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
 import 'package:PiliPlus/models_new/search/search_trending/data.dart';
+import 'package:PiliPlus/services/clash_service.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
@@ -151,6 +152,11 @@ abstract final class SearchHttp {
   }
 
   static Future<LoadingState<PgcInfoModel>> pgcInfo({
+    dynamic seasonId,
+    dynamic epId,
+  }) => ClashService.unlock(() => _pgcInfo(seasonId: seasonId, epId: epId));
+
+  static Future<LoadingState<PgcInfoModel>> _pgcInfo({
     dynamic seasonId,
     dynamic epId,
   }) async {

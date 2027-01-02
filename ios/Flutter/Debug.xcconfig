@@ -2,8 +2,8 @@
 #include "Generated.xcconfig"
 // Fork release 2.2.2-pre3-L2.3 -> iOS-compatible numeric version (upstream 2.2.2-pre3 + L2.3)
 // 关于页显示的版本号，与 GitHub 发布页的 tag 一致；发新版本时改这里和下面两行
-FORK_RELEASE=2.2.2-pre3-L2.4
+FORK_RELEASE=2.2.2-pre3-L2.5
 // 已同步到的上游提交时间（秒），检查更新时用；sync_upstream.sh 会自动改
 UPSTREAM_BASE_TIME=1798697673
-FLUTTER_BUILD_NAME=2.2.2.2.4
-FLUTTER_BUILD_NUMBER=2.2.2.2.4
+FLUTTER_BUILD_NAME=2.2.2.2.5
+FLUTTER_BUILD_NUMBER=2.2.2.2.5

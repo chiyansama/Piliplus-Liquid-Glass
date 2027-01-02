@@ -51,6 +51,7 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
+import 'package:PiliPlus/services/clash_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
@@ -785,7 +786,7 @@ class VideoDetailController extends GetxController
   }
 
   Future<LoadingState<PlayUrlModel>> _getVideoUrl(int quality) {
-    return VideoHttp.videoUrl(
+    Future<LoadingState<PlayUrlModel>> request() => VideoHttp.videoUrl(
       cid: cid.value,
       bvid: bvid,
       qn: quality,
@@ -796,6 +797,10 @@ class VideoDetailController extends GetxController
       language: currLang.value,
       voiceBalance: plPlayerController.enableAudioNormalization,
     );
+    // 普通投稿没有地区限制，不参与解锁
+    return (_actualVideoType ?? videoType) == .ugc
+        ? request()
+        : ClashService.unlock(request);
   }
 
   Future<void> _supplementVideoQualities() async {

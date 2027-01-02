@@ -17,6 +17,8 @@ import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:PiliPlus/pages/setting/pages/clash_setting.dart';
+import 'package:PiliPlus/services/clash_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
@@ -250,6 +252,16 @@ List<SettingsModel> get extraSettings => [
     leading: Icon(Icons.more_time_outlined),
     onTap: _showReplyDelayDialog,
   ),
+  if (ClashService.isSupported)
+    NormalModel(
+      title: '港澳台解锁（内置代理）',
+      getSubtitle: () => ClashService.enabled ? '已启用' : '导入 Clash 订阅',
+      leading: const Icon(Icons.public),
+      onTap: (context, setState) async {
+        await Get.to<void>(() => const ClashSettingPage());
+        setState();
+      },
+    ),
   const SplitModel(
     normalModel: NormalModel.split(
       title: '设置代理',

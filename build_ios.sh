@@ -1,11 +1,11 @@
 #!/bin/bash
 # 用法：在解压出的目录里运行  bash build_ios.sh
-# 需要：Xcode、CocoaPods (brew install cocoapods)、PowerShell (brew install powershell)
+# 需要：Xcode、CocoaPods、PowerShell、Go (brew install cocoapods powershell go)
 set -eo pipefail
 cd "$(dirname "$0")"
 # 全部输出同时存到 build.log，方便排查
 exec > >(tee build.log) 2>&1
-for c in git pwsh pod xcodebuild; do
+for c in git pwsh pod xcodebuild go; do
   command -v $c >/dev/null || { echo "缺少 ${c}，请先安装"; exit 1; }
 done
 . ./restore_build.sh
@@ -31,6 +31,7 @@ flutter --version
 
 pwsh lib/scripts/build.ps1
 pwsh lib/scripts/patch.ps1 iOS
+bash third_party/pili_clash/build.sh
 flutter build ios --release --no-codesign --dart-define-from-file=pili_release.json --no-pub
 open ios/Runner.xcworkspace
 echo "完成。接下来在 Xcode 里选 Team、改 Bundle ID，然后运行到手机。"

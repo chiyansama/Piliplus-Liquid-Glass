@@ -1439,6 +1439,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.4.0"
+  pili_clash:
+    dependency: "direct main"
+    description:
+      path: "third_party/pili_clash"
+      relative: true
+    source: path
+    version: "1.0.0"
   piliplus_share:
     dependency: "direct main"
     description:
