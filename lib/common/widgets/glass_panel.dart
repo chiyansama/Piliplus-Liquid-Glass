@@ -98,19 +98,21 @@ class GlassSearchCapsule extends StatelessWidget {
     final shape = StadiumBorder(
       side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.45)),
     );
-    return SizedBox(
-      height: height,
-      // 不加阴影：顶栏高度有限，阴影会被下方内容切出一条断层
-      child: ClipPath(
-        clipper: const ShapeBorderClipper(shape: StadiumBorder()),
-        child: LiquidGlass(
-          blur: 3,
-          topRadius: height / 2,
-          bottomRadius: height / 2,
-          child: Material(
-            color: scheme.onSurface.withValues(alpha: 0.05),
-            shape: shape,
-            child: Center(child: child),
+    return _PressScale(
+      child: SizedBox(
+        height: height,
+        // 不加阴影：顶栏高度有限，阴影会被下方内容切出一条断层
+        child: ClipPath(
+          clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+          child: LiquidGlass(
+            blur: 3,
+            topRadius: height / 2,
+            bottomRadius: height / 2,
+            child: Material(
+              color: scheme.onSurface.withValues(alpha: 0.05),
+              shape: shape,
+              child: Center(child: child),
+            ),
           ),
         ),
       ),
@@ -134,7 +136,9 @@ class GlassAvatarPlate extends StatelessWidget {
     final hairline = BorderSide(
       color: scheme.outlineVariant.withValues(alpha: 0.7),
     );
-    return GestureDetector(
+    return _PressScale(
+      scale: 0.92,
+      child: GestureDetector(
       behavior: .opaque,
       onTap: onTap,
       child: SizedBox.square(
@@ -171,6 +175,45 @@ class GlassAvatarPlate extends StatelessWidget {
             child,
           ],
         ),
+      ),
+      ),
+    );
+  }
+}
+
+/// 按下立即缩小、松手回弹。只监听指针，不参与手势竞争；
+/// 系统打开「减弱动态效果」时不缩放
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child, this.scale = 0.97});
+
+  final Widget child;
+  final double scale;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _set(bool value) {
+    if (_pressed != value) {
+      setState(() => _pressed = value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? widget.scale : 1,
+        duration: Duration(milliseconds: _pressed ? 90 : 220),
+        curve: Curves.easeOutCubic,
+        child: widget.child,
       ),
     );
   }
