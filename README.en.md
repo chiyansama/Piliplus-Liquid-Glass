@@ -55,14 +55,12 @@ All screenshots were captured on an iPhone 13 Pro Max (iOS 27.0.1).
 ## Changes in this fork
 
 <!-- fork-release-notes:start -->
-### 2.2.2-pre3-L3.1 更新
+### 2.2.2-pre3-L3.2 更新
 
-- **Region-limit UX**: when the bangumi API returns an `AreaLimitPanel`, show a clear region-restriction message and automatically retry through the built-in proxy with the next node instead of dumping raw data
-- **Bangumi search**: direct and proxied requests now run concurrently, with an 8-second timeout on the proxy path
-- **Built-in proxy**: node latency tests time out at 3 seconds and results are reused; the cache is cleared after all nodes fail so the next attempt retests
-- **Performance**: early pixel return inside the liquid-glass shader (identical output); less clipping work for iOS feed cards and grouped rows; feed cards use a 14pt regular rounded rectangle
-- **Development**: Xcode Run defaults to the Release configuration
+- **Cellular data-free support note**: the “Bilibili data-free support” item now explains it is always on and cannot be turned off — whether traffic is zero-rated is decided by the carrier, with nothing to toggle in the app
+- **Centred locked switch**: replaced `Switch.thumbIcon` (which positions icons as a square and shifted the Apple-style icon) with a custom-drawn locked switch so the knob and lock icon stay centred
 <!-- fork-release-notes:end -->
+
 
 Per GPLv3, the modifications are listed explicitly below (see `git log --oneline c7f7090..main` and `git diff c7f7090..main` for the full diff):
 
@@ -113,7 +111,7 @@ Per GPLv3, the modifications are listed explicitly below (see `git log --oneline
 
 ### Version and updates
 
-- **Version display**: the About page shows this fork's release name (e.g. `2.2.2-pre3-L3.1`), matching the GitHub release tag; iOS system versions use a numeric form (`CFBundleShortVersionString` / `CFBundleVersion`, e.g. `2.2.2.3.1`).
+- **Version display**: the About page shows this fork's release name (e.g. `2.2.2-pre3-L3.2`), matching the GitHub release tag; iOS system versions use a numeric form (`CFBundleShortVersionString` / `CFBundleVersion`, e.g. `2.2.2.3.2`).
 - **Update check**: checks this fork's GitHub Releases first and offers a link to the release page when a newer version exists; otherwise checks whether upstream is newer than the last synced upstream commit time (`UPSTREAM_BASE_TIME`) and only notes that a sync is pending.
 - **iOS build scripts**: `build_ios.sh`, `restore_build.sh` and `sync_upstream.sh`; the minimum iOS version is raised to **iOS 15.0** (see [Build (iOS)](#build-ios) and [Syncing with upstream](#syncing-with-upstream)).
 
@@ -131,9 +129,9 @@ Apart from the changes above, all features come from the upstream project; for t
 
 ## Download
 
-[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L3.1.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
+[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L3.2.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
 
-Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L3.1` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L3.1` corresponds to `2.2.2.3.1`.
+Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L3.2` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L3.2` corresponds to `2.2.2.3.2`.
 
 The Releases page keeps **the current and the previous version** (removing the oldest one whenever a new version is published) to make downgrading easier; older builds can be obtained from upstream Releases or by building locally.
 
