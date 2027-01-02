@@ -55,11 +55,11 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 ## 本分支改动
 
 <!-- fork-release-notes:start -->
-### 2.2.2-pre3-L3.2 更新
+### 2.2.2-pre3-L3.3 更新
 
-- **定向流量支持说明**：补充「B站定向流量支持」固定开启、无法关闭——是否免流由运营商决定，App 内没有可切换的内容
-- **锁定开关居中**：自绘锁定开关替代 `Switch.thumbIcon`（后者按正方形定位，换成苹果图标后会偏移），圆钮与锁图标居中显示
+- **iPhone Duo 式侧边栏**：iOS 上新增靠右的悬浮玻璃胶囊侧边栏——上方头像、消息、搜索，下方是只显示图标的标签页，选中底块上下滑动；同时在 iOS 隐藏对侧边栏不再生效的两个设置项
 <!-- fork-release-notes:end -->
+
 
 
 依据 GPLv3，修改内容逐项说明如下（完整差异见 `git log --oneline c7f7090..main` 与 `git diff c7f7090..main`）：
@@ -111,7 +111,7 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ### 版本与更新
 
-- **版本显示**：关于页显示本分支发布名（如 `2.2.2-pre3-L3.2`），与 GitHub Release tag 一致；iOS 系统版本号使用纯数字格式（`CFBundleShortVersionString` / `CFBundleVersion` 如 `2.2.2.3.2`）。
+- **版本显示**：关于页显示本分支发布名（如 `2.2.2-pre3-L3.3`），与 GitHub Release tag 一致；iOS 系统版本号使用纯数字格式（`CFBundleShortVersionString` / `CFBundleVersion` 如 `2.2.2.3.3`）。
 - **更新检查**：先检查本分支 GitHub Releases，有新版本时提示并跳转发布页；否则检查上游是否晚于上次同步的提交时间（`UPSTREAM_BASE_TIME`），仅提示等待同步。
 - **iOS 构建脚本**：`build_ios.sh`、`restore_build.sh`、`sync_upstream.sh`，最低系统版本提升至 **iOS 15.0**（详见[构建（iOS）](#构建ios)与[同步上游](#同步上游)）。
 
@@ -129,9 +129,9 @@ PiliPlus 是一个使用 Flutter 开发的第三方哔哩哔哩客户端，支�
 
 ## 下载
 
-本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre3-L3.2.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
+本仓库的 [Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) 提供由本分支源码编译的 **iOS 未签名 IPA**（如 `PiliPlus_ios_2.2.2-pre3-L3.3.ipa`），可用于 SideStore 等工具侧载；IPA 与对应源码提交一同发布，遵循 GPLv3（见[许可协议与合规](#许可协议与合规)）。
 
-发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.2` → `L1.3`），改动较多的大版本更新才递增主版本（如 `L1.3` → `L2.0`）。例如 `2.2.2-pre3-L3.2` 表示基于上游 `2.2.2-pre3` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。由于 iOS 仅接受纯数字点分的版本号，App 内部版本号（`CFBundleShortVersionString` 与 `CFBundleVersion`）按对应数字格式写入，如 `2.2.2-pre3-L3.2` 对应 `2.2.2.3.2`。
+发布版本号格式为 `<上游官方版本号>-L<主版本>.<小版本>`，其中 `L` 代表 Liquid Glass（液态玻璃）；常规小更新只递增小版本（如 `L1.2` → `L1.3`），改动较多的大版本更新才递增主版本（如 `L1.3` → `L2.0`）。例如 `2.2.2-pre3-L3.3` 表示基于上游 `2.2.2-pre3` 的本分支液态玻璃发布，IPA 文件名为 `PiliPlus_ios_<版本号>.ipa`。由于 iOS 仅接受纯数字点分的版本号，App 内部版本号（`CFBundleShortVersionString` 与 `CFBundleVersion`）按对应数字格式写入，如 `2.2.2-pre3-L3.3` 对应 `2.2.2.3.3`。
 
 Releases 页面同时保留**当前版本与上一版本**两个 IPA（每次发布新版本时移除更早的那个），方便回退；更早的版本由上游 Releases 或自行编译获得。
 
