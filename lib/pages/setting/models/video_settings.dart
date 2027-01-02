@@ -37,21 +37,46 @@ List<SettingsModel> get videoSettings => [
   ),
   NormalModel(
     title: 'B站定向流量支持',
-    subtitle: '若套餐含B站定向流量，则会自动使用。可查阅运营商的流量记录确认。',
+    subtitle:
+        '若套餐含B站定向流量，则会自动使用。可查阅运营商的流量记录确认。\n'
+        '此项固定开启、无法关闭：是否免流由运营商决定，App 内没有可切换的内容。',
     leading: const Icon(Icons.perm_data_setting_outlined),
-    getTrailing: (theme) => IgnorePointer(
-      child: Transform.scale(
+    // 自己画锁定开关：Switch.thumbIcon 按正方形定位，换成苹果图标后会偏
+    getTrailing: (theme) {
+      const selected = {WidgetState.selected};
+      return Transform.scale(
         scale: 0.8,
         alignment: Alignment.centerRight,
-        child: Switch(
-          value: true,
-          onChanged: (_) {},
-          thumbIcon: WidgetStateProperty.all(
-            const Icon(Icons.lock_outline_rounded),
+        child: Container(
+          width: 52,
+          height: 32,
+          padding: const EdgeInsets.all(4),
+          alignment: Alignment.centerRight,
+          decoration: ShapeDecoration(
+            shape: const StadiumBorder(),
+            color:
+                theme.switchTheme.trackColor?.resolve(selected) ??
+                theme.colorScheme.primary,
+          ),
+          child: Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  theme.switchTheme.thumbColor?.resolve(selected) ??
+                  theme.colorScheme.onPrimary,
+            ),
+            child: const Icon(
+              Icons.lock_outline_rounded,
+              size: 16,
+              color: Color(0xFF3C3C43),
+            ),
           ),
         ),
-      ),
-    ),
+      );
+    },
   ),
   NormalModel(
     title: 'CDN 设置',
