@@ -55,10 +55,11 @@ All screenshots were captured on an iPhone 13 Pro Max (iOS 27.0.1).
 ## Changes in this fork
 
 <!-- fork-release-notes:start -->
-### 2.2.2-pre3-L3.3 更新
+### 2.2.2-pre3-L3.4 更新
 
-- **iPhone Duo-style sidebar**: a floating glass capsule sidebar on the right edge on iOS — avatar, messages and search on top, icon-only tabs below with the selection block sliding vertically; two settings that no longer take effect when the sidebar is hidden are hidden on iOS
+- **System glass sidebar**: on iOS 26 and later the sidebar capsule now uses the system `UIGlassEffect` (the same clear glass material as the tab bar, with system-drawn refraction and highlights); iOS 26 and older and non-iOS platforms fall back to the Flutter refractive glass with slightly adjusted outline and fill
 <!-- fork-release-notes:end -->
+
 
 
 
@@ -111,7 +112,7 @@ Per GPLv3, the modifications are listed explicitly below (see `git log --oneline
 
 ### Version and updates
 
-- **Version display**: the About page shows this fork's release name (e.g. `2.2.2-pre3-L3.3`), matching the GitHub release tag; iOS system versions use a numeric form (`CFBundleShortVersionString` / `CFBundleVersion`, e.g. `2.2.2.3.3`).
+- **Version display**: the About page shows this fork's release name (e.g. `2.2.2-pre3-L3.4`), matching the GitHub release tag; iOS system versions use a numeric form (`CFBundleShortVersionString` / `CFBundleVersion`, e.g. `2.2.2.3.4`).
 - **Update check**: checks this fork's GitHub Releases first and offers a link to the release page when a newer version exists; otherwise checks whether upstream is newer than the last synced upstream commit time (`UPSTREAM_BASE_TIME`) and only notes that a sync is pending.
 - **iOS build scripts**: `build_ios.sh`, `restore_build.sh` and `sync_upstream.sh`; the minimum iOS version is raised to **iOS 15.0** (see [Build (iOS)](#build-ios) and [Syncing with upstream](#syncing-with-upstream)).
 
@@ -129,9 +130,9 @@ Apart from the changes above, all features come from the upstream project; for t
 
 ## Download
 
-[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L3.3.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
+[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L3.4.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
 
-Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L3.3` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L3.3` corresponds to `2.2.2.3.3`.
+Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L3.4` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L3.4` corresponds to `2.2.2.3.4`.
 
 The Releases page keeps **the current and the previous version** (removing the oldest one whenever a new version is published) to make downgrading easier; older builds can be obtained from upstream Releases or by building locally.
 
