@@ -46,15 +46,15 @@ This fork is based on upstream commit [`c29576f`](https://github.com/bggRGjQaUbC
 ## Changes in this fork
 
 <!-- fork-release-notes:start -->
-### 2.2.2-pre3-L3.0 更新
+### 2.2.2-pre3-L3.1 更新
 
-- **iOS detail polish (L2.4–L2.9)**: materialized dialogs and press feedback with Increase Contrast support (L2.4); iOS grouped settings, hiding settings overridden by the system, checkmark select dialogs and a grouped About page (L2.6, L2.7); activity indicators, zero tracking, 17pt semibold titles, hairline dividers and continuous-corner cards (L2.8); large titles and Cupertino icons generated at build time (L2.9)
-- **Region-locked bangumi**: embedded mihomo outbound proxy (`third_party/pili_clash`); import a Clash subscription and, on a region error, the app tests HK/TW/MO nodes and retries the season/playurl request through the first working node while video streams stay direct (L2.5)
-- **Search**: HK/TW results merged into bangumi search (L2.6)
-- **Layout**: drag to resize dyn and reply layouts (`4c1b865`)
-- **Upstream sync**: default download video/audio quality settings in the download panel; new `partsOnly` player repeat mode; fix duplicated SMS autofill on iOS; assorted playback, download, dynamics and login fixes
-- **Dependencies**: synced to the latest upstream dependency versions
+- **Region-limit UX**: when the bangumi API returns an `AreaLimitPanel`, show a clear region-restriction message and automatically retry through the built-in proxy with the next node instead of dumping raw data
+- **Bangumi search**: direct and proxied requests now run concurrently, with an 8-second timeout on the proxy path
+- **Built-in proxy**: node latency tests time out at 3 seconds and results are reused; the cache is cleared after all nodes fail so the next attempt retests
+- **Performance**: early pixel return inside the liquid-glass shader (identical output); less clipping work for iOS feed cards and grouped rows; feed cards use a 14pt regular rounded rectangle
+- **Development**: Xcode Run defaults to the Release configuration
 <!-- fork-release-notes:end -->
+
 
 
 Per GPLv3, the modifications are listed explicitly below (see `git log --oneline c29576f..main` and `git diff c29576f..main` for the full diff):
@@ -113,9 +113,9 @@ All features below come from the upstream project; this fork adds none besides t
 
 ## Download
 
-[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L3.0.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
+[Releases](https://github.com/chiyansama/Piliplus-Liquid-Glass/releases) provides **unsigned iOS IPA** builds (e.g. `PiliPlus_ios_2.2.2-pre3-L3.1.ipa`) compiled from this fork's source, for sideloading with tools such as SideStore. Each IPA is published together with its corresponding source commit under GPLv3 (see [License and compliance](#license-and-compliance)).
 
-Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L3.0` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L3.0` corresponds to `2.2.2.3.0`.
+Release versions follow `<upstream official version>-L<major>.<minor>`, where `L` stands for Liquid Glass. Regular small updates only bump the minor number (e.g. `L1.2` → `L1.3`), while a substantial release bumps the major number (e.g. `L1.3` → `L2.0`). For example, `2.2.2-pre3-L3.1` is a Liquid Glass release of this fork based on upstream `2.2.2-pre3`; the IPA is named `PiliPlus_ios_<version>.ipa`. Because iOS only accepts dot-separated numeric version strings, the in-app version (`CFBundleShortVersionString` and `CFBundleVersion`) uses the corresponding numeric form: `2.2.2-pre3-L3.1` corresponds to `2.2.2.3.1`.
 
 The Releases page keeps **the current and the previous version** (removing the oldest one whenever a new version is published) to make downgrading easier; older builds can be obtained from upstream Releases or by building locally.
 
