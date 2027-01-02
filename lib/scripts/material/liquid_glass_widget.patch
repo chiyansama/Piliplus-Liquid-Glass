@@ -1,13 +1,17 @@
 diff --git a/lib/src/liquid_glass.dart b/lib/src/liquid_glass.dart
 new file mode 100644
+index 0000000..09821ca
 --- /dev/null
 +++ b/lib/src/liquid_glass.dart
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,229 @@
 +import 'dart:ui' show FragmentProgram, FragmentShader, ImageFilter;
 +
 +import 'package:flutter/foundation.dart';
 +import 'package:flutter/rendering.dart';
 +import 'package:flutter/widgets.dart';
++
++import 'color_scheme.dart';
++import 'theme.dart';
 +
 +bool _dark(Color color) => color.computeLuminance() < 0.3;
 +
@@ -58,6 +62,21 @@ new file mode 100644
 +  Widget build(BuildContext context) {
 +    final surface = this.surface;
 +    final double tone = surface == null ? 0 : (_dark(surface) ? -0.4 : 0.66);
++    // "Increase Contrast": drop the glass and use a near-solid, outlined surface.
++    if (MediaQuery.highContrastOf(context)) {
++      final ColorScheme scheme = Theme.of(context).colorScheme;
++      return DecoratedBox(
++        decoration: BoxDecoration(
++          color: (surface ?? scheme.surface).withValues(alpha: 0.96),
++          borderRadius: BorderRadius.vertical(
++            top: Radius.circular(topRadius),
++            bottom: Radius.circular(bottomRadius),
++          ),
++          border: Border.all(color: scheme.outline),
++        ),
++        child: child,
++      );
++    }
 +    return ValueListenableBuilder<FragmentProgram?>(
 +      valueListenable: _program,
 +      child: child,

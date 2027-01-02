@@ -1,5 +1,5 @@
 diff --git a/lib/src/bottom_sheet.dart b/lib/src/bottom_sheet.dart
-index 1ceac1d..2f800a5 100644
+index 1ceac1d..a92379e 100644
 --- a/lib/src/bottom_sheet.dart
 +++ b/lib/src/bottom_sheet.dart
 @@ -18,6 +18,7 @@ import 'color_scheme.dart';
@@ -39,7 +39,7 @@ index 1ceac1d..2f800a5 100644
        bottomSheet = Align(
          alignment: Alignment.bottomCenter,
 diff --git a/lib/src/dialog.dart b/lib/src/dialog.dart
-index 77b3bb5..cbf4d74 100644
+index 77b3bb5..3074695 100644
 --- a/lib/src/dialog.dart
 +++ b/lib/src/dialog.dart
 @@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
@@ -95,8 +95,50 @@ index 77b3bb5..cbf4d74 100644
          ),
        );
      }
+@@ -1861,12 +1867,14 @@ class DialogRoute<T> extends RawDialogRoute<T> {
+   CurvedAnimation? _curvedAnimation;
+   final AnimationStyle? _animationStyle;
+ 
+-  void _setAnimation(Animation<double> animation) {
++  void _setAnimation(Animation<double> animation, bool materialize) {
+     if (_curvedAnimation?.parent != animation) {
+       _curvedAnimation?.dispose();
+       _curvedAnimation = CurvedAnimation(
+         parent: animation,
+-        curve: _animationStyle?.curve ?? Curves.easeOut,
++        // Glass cannot sample the backdrop while it is being faded, so on iOS
++        // dialogs appear at full opacity and grow in. They still fade out.
++        curve: materialize ? const Threshold(0) : _animationStyle?.curve ?? Curves.easeOut,
+         reverseCurve: _animationStyle?.reverseCurve ?? Curves.easeOut,
+       );
+     }
+@@ -1879,11 +1887,19 @@ class DialogRoute<T> extends RawDialogRoute<T> {
+     Animation<double> secondaryAnimation,
+     Widget child,
+   ) {
+-    _setAnimation(animation);
+-    return FadeTransition(
+-      opacity: _curvedAnimation!,
+-      child: super.buildTransitions(context, animation, secondaryAnimation, child),
+-    );
++    final bool materialize =
++        defaultTargetPlatform == TargetPlatform.iOS && !MediaQuery.disableAnimationsOf(context);
++    _setAnimation(animation, materialize);
++    Widget result = super.buildTransitions(context, animation, secondaryAnimation, child);
++    if (materialize) {
++      result = ScaleTransition(
++        scale: animation.drive(
++          Tween<double>(begin: 0.94, end: 1.0).chain(CurveTween(curve: Curves.easeOutCubic)),
++        ),
++        child: result,
++      );
++    }
++    return FadeTransition(opacity: _curvedAnimation!, child: result);
+   }
+ 
+   @override
 diff --git a/lib/src/floating_action_button.dart b/lib/src/floating_action_button.dart
-index 2fb4f41..8b87384 100644
+index 2fb4f41..18f9e37 100644
 --- a/lib/src/floating_action_button.dart
 +++ b/lib/src/floating_action_button.dart
 @@ -17,6 +17,7 @@ import 'button.dart';
@@ -144,6 +186,7 @@ index 2fb4f41..8b87384 100644
    @override
 diff --git a/lib/src/glass_surface.dart b/lib/src/glass_surface.dart
 new file mode 100644
+index 0000000..6e55dfa
 --- /dev/null
 +++ b/lib/src/glass_surface.dart
 @@ -0,0 +1,34 @@
@@ -182,7 +225,7 @@ new file mode 100644
 +  );
 +}
 diff --git a/lib/src/popup_menu.dart b/lib/src/popup_menu.dart
-index a1d71f2..03927fa 100644
+index a1d71f2..e332566 100644
 --- a/lib/src/popup_menu.dart
 +++ b/lib/src/popup_menu.dart
 @@ -19,6 +19,7 @@ import 'colors.dart';
@@ -250,7 +293,7 @@ index a1d71f2..03927fa 100644
  
  // Positioning of the menu on the screen.
 diff --git a/lib/src/snack_bar.dart b/lib/src/snack_bar.dart
-index a3cafe7..b4a6b7d 100644
+index a3cafe7..8361f41 100644
 --- a/lib/src/snack_bar.dart
 +++ b/lib/src/snack_bar.dart
 @@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
