@@ -132,17 +132,19 @@ List<SettingsModel> get styleSettings => [
     defaultVal: true,
     needReboot: true,
   ),
-  const SwitchModel(
-    title: 'MD3样式底栏',
-    subtitle: 'Material You设计规范底栏，关闭可变窄',
-    leading: Icon(Icons.design_services_outlined),
-    setKey: SettingBoxKey.enableMYBar,
-    defaultVal: true,
-    needReboot: true,
-  ),
+  // iOS 悬浮底栏开启时不会用到 MD3 底栏
+  if (!(Platform.isIOS && Pref.floatingNavBar))
+    const SwitchModel(
+      title: 'MD3样式底栏',
+      subtitle: 'Material You设计规范底栏，关闭可变窄',
+      leading: Icon(Icons.design_services_outlined),
+      setKey: SettingBoxKey.enableMYBar,
+      defaultVal: true,
+      needReboot: true,
+    ),
   const SwitchModel(
     title: '苹果原生配色',
-    subtitle: '仅 iOS 生效；关闭后使用「应用主题」中的颜色',
+    subtitle: '仅 iOS 生效；关闭并重启后可在「应用主题」里选颜色',
     leading: Icon(Icons.apple),
     setKey: SettingBoxKey.appleColors,
     defaultVal: true,
@@ -365,24 +367,28 @@ List<SettingsModel> get styleSettings => [
     items: ThemeType.values,
     onSelected: _setThemeType,
   ),
-  SwitchModel(
-    leading: const Icon(Icons.invert_colors),
-    title: '纯黑主题',
-    setKey: SettingBoxKey.isPureBlackTheme,
-    defaultVal: false,
-    onChanged: (value) {
-      if (ThemeUtils.isDarkMode || Pref.darkVideoPage) {
-        Get.updateMyAppTheme();
-      }
-    },
-  ),
-  NormalModel(
-    onTap: (context, setState) => Get.toNamed('/colorSetting'),
-    leading: const Icon(Icons.color_lens_outlined),
-    title: '应用主题',
-    getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
-    getTrailing: _themeTrailing,
-  ),
+  // 苹果原生配色接管了颜色，开着时不显示
+  if (!(Platform.isIOS && Pref.appleColors))
+    SwitchModel(
+      leading: const Icon(Icons.invert_colors),
+      title: '纯黑主题',
+      setKey: SettingBoxKey.isPureBlackTheme,
+      defaultVal: false,
+      onChanged: (value) {
+        if (ThemeUtils.isDarkMode || Pref.darkVideoPage) {
+          Get.updateMyAppTheme();
+        }
+      },
+    ),
+  // 苹果原生配色接管了颜色，开着时不显示
+  if (!(Platform.isIOS && Pref.appleColors))
+    NormalModel(
+      onTap: (context, setState) => Get.toNamed('/colorSetting'),
+      leading: const Icon(Icons.color_lens_outlined),
+      title: '应用主题',
+      getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
+      getTrailing: _themeTrailing,
+    ),
   NormalModel(
     onTap: _showMineTabsDialog,
     title: '我的页卡片',

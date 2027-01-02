@@ -265,7 +265,8 @@ abstract final class ThemeUtils {
         fontWeight == .normal ? const ThemeExt() : ThemeExt(bold: fontWeight),
       ],
     );
-    if (isDark && Pref.isPureBlackTheme) {
+    // 苹果配色本身就是纯黑底，再压暗会让分组卡片和背景糊在一起
+    if (isDark && Pref.isPureBlackTheme && !appleStyle) {
       return darkenTheme(theme);
     }
     return theme;

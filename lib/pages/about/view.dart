@@ -9,6 +9,8 @@ import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
+import 'package:PiliPlus/common/widgets/grouped_list.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/services/logger.dart';
@@ -90,7 +92,13 @@ class _AboutPageState extends State<AboutPage> {
     final subTitleStyle = TextStyle(fontSize: 13, color: outline);
     final showAppBar = widget.showAppBar;
     return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: const Text('关于')) : null,
+      backgroundColor: groupedBackground(context),
+      appBar: showAppBar
+          ? AppBar(
+              title: const Text('关于'),
+              backgroundColor: groupedBackground(context),
+            )
+          : null,
       body: CustomScrollView(
         slivers: [
           ViewSliverSafeArea.bottom(
@@ -136,6 +144,9 @@ class _AboutPageState extends State<AboutPage> {
                     ],
                   ),
                 ),
+                GroupedSection(
+                  indent: 56,
+                  children: [
                 ListTile(
                   onTap: () => Update.checkUpdate(false),
                   onLongPress: () => Utils.copyText(currentVersion),
@@ -165,11 +176,17 @@ Commit Hash: ${BuildConfig.commitHash}''',
                       ? null
                       : () => Utils.copyText(BuildConfig.commitHash),
                 ),
+                  ],
+                ),
+                if (!useIosGlass)
                 Divider(
                   thickness: 1,
                   height: 30,
                   color: theme.colorScheme.outlineVariant,
                 ),
+                GroupedSection(
+                  indent: 56,
+                  children: [
                 ListTile(
                   onTap: () => PageUtils.launchURL(Constants.sourceCodeUrl),
                   leading: const Icon(Icons.code),
@@ -299,6 +316,8 @@ Commit Hash: ${BuildConfig.commitHash}''',
                       );
                     },
                   ),
+                ),
+                  ],
                 ),
               ],
             ),

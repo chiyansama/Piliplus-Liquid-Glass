@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/video.dart';
@@ -52,6 +53,22 @@ class SelectDialog<T> extends StatelessWidget {
                 values.length,
                 (index) {
                   final item = values[index];
+                  // iOS：当前项打勾，不用单选圆点
+                  if (useIosGlass) {
+                    return ListTile(
+                      dense: true,
+                      title: Text(item.$2, style: titleMedium),
+                      subtitle: subtitleBuilder?.call(context, index, item.$1),
+                      trailing: item.$1 == value
+                          ? Icon(
+                              Icons.check,
+                              size: 20,
+                              color: ColorScheme.of(context).primary,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(context).pop(item.$1),
+                    );
+                  }
                   return RadioListTile<T>(
                     toggleable: toggleable,
                     dense: true,
