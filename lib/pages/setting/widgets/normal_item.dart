@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/grouped_list.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
@@ -32,7 +33,8 @@ class NormalItem extends StatefulWidget {
 class _NormalItemState extends State<NormalItem> {
   @override
   Widget build(BuildContext context) {
-    late final theme = Theme.of(context);
+    final theme = Theme.of(context);
+    final grouped = GroupedScope.of(context);
     Widget? subtitle;
     if ((widget.subtitle ?? widget.getSubtitle?.call()) case final text?) {
       subtitle = Text(
@@ -52,8 +54,16 @@ class _NormalItemState extends State<NormalItem> {
         style: widget.titleStyle ?? theme.textTheme.titleMedium!,
       ),
       subtitle: subtitle,
-      leading: widget.leading,
-      trailing: widget.getTrailing?.call(theme),
+      leading: grouped ? null : widget.leading,
+      trailing:
+          widget.getTrailing?.call(theme) ??
+          (grouped && widget.onTap != null
+              ? Icon(
+                  Icons.chevron_right,
+                  size: 22,
+                  color: theme.colorScheme.outlineVariant,
+                )
+              : null),
     );
   }
 

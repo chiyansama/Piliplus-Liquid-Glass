@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/grouped_list.dart';
 import 'package:PiliPlus/services/clash_service.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,44 +49,51 @@ class _ClashSettingPageState extends State<ClashSettingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final background = groupedBackground(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('港澳台解锁')),
+      backgroundColor: background,
+      appBar: AppBar(
+        title: const Text('港澳台解锁'),
+        backgroundColor: background,
+        centerTitle: background == null ? null : true,
+      ),
       body: ListView(
         padding: .only(bottom: MediaQuery.viewPaddingOf(context).bottom + 20),
         children: [
-          SwitchListTile(
-            title: const Text('启用内置代理'),
-            subtitle: const Text('仅在番剧受地区限制时使用'),
-            value: ClashService.enabled,
-            onChanged: ClashService.subscription.isEmpty
-                ? null
-                : (value) => setState(() => ClashService.enabled = value),
-          ),
-          Padding(
-            padding: const .fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _controller,
-              autocorrect: false,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                labelText: 'Clash 订阅链接',
-                border: OutlineInputBorder(
-                  borderRadius: .all(.circular(12)),
+          const SizedBox(height: 12),
+          GroupedSection(
+            children: [
+              SwitchListTile(
+                title: const Text('启用内置代理'),
+                subtitle: const Text('番剧搜索和受限番剧会用到'),
+                value: ClashService.enabled,
+                onChanged: ClashService.subscription.isEmpty
+                    ? null
+                    : (value) => setState(() => ClashService.enabled = value),
+              ),
+              Padding(
+                padding: const .symmetric(horizontal: 16, vertical: 4),
+                child: TextField(
+                  controller: _controller,
+                  autocorrect: false,
+                  keyboardType: TextInputType.url,
+                  decoration: const InputDecoration(
+                    hintText: 'Clash 订阅链接',
+                    border: InputBorder.none,
+                  ),
                 ),
               ),
-            ),
-          ),
-          ListTile(
-            enabled: !_busy,
-            leading: const Icon(Icons.download),
-            title: const Text('导入 / 更新订阅'),
-            onTap: _import,
-          ),
-          ListTile(
-            enabled: !_busy && ClashService.subscription.isNotEmpty,
-            leading: const Icon(Icons.speed),
-            title: const Text('测试港澳台节点'),
-            onTap: _test,
+              ListTile(
+                enabled: !_busy,
+                title: const Text('导入 / 更新订阅'),
+                onTap: _import,
+              ),
+              ListTile(
+                enabled: !_busy && ClashService.subscription.isNotEmpty,
+                title: const Text('测试港澳台节点'),
+                onTap: _test,
+              ),
+            ],
           ),
           if (_busy) const LinearProgressIndicator(),
           for (final entry in _delays ?? const <MapEntry<String, int>>[])

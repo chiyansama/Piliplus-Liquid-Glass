@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/grouped_list.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
@@ -42,17 +43,38 @@ class _CommonSettingState extends State<CommonSetting> {
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
+    final background = groupedBackground(context);
     return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: Text(widget.settingType.title)) : null,
+      backgroundColor: background,
+      appBar: showAppBar
+          ? AppBar(
+              title: Text(widget.settingType.title),
+              backgroundColor: background,
+              centerTitle: background == null ? null : true,
+            )
+          : null,
       body: CustomScrollView(
         key: ValueKey(widget.settingType),
         slivers: [
           ViewSliverSafeArea.bottom(
             left: showAppBar,
             right: showAppBar,
-            sliver: SliverList.builder(
-              itemCount: settings.length,
-              itemBuilder: (context, index) => settings[index].widget,
+            sliver: SliverPadding(
+              padding: .only(top: background == null ? 0 : 12),
+              sliver: SliverList.builder(
+                itemCount: settings.length,
+                itemBuilder: (context, index) {
+                  final item = settings[index].widget;
+                  if (background == null) return item;
+                  return GroupedScope(
+                    child: GroupedRow(
+                      first: index == 0,
+                      last: index == settings.length - 1,
+                      child: item,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],

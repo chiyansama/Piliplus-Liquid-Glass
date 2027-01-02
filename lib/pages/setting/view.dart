@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/grouped_list.dart';
 import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
@@ -110,8 +111,14 @@ class _SettingPageState extends State<SettingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final background = groupedBackground(context);
     return SimpleScaffold(
-      appBar: AppBar(title: _isPortrait ? const Text('设置') : Text(_type.title)),
+      backgroundColor: background,
+      appBar: AppBar(
+        title: _isPortrait ? const Text('设置') : Text(_type.title),
+        backgroundColor: background,
+        centerTitle: background == null ? null : true,
+      ),
       body: ViewSafeArea.horizontal(
         child: SettingLayout(
           left: _buildList(),
@@ -157,49 +164,86 @@ class _SettingPageState extends State<SettingPage> {
     }
   }
 
+  static const Map<SettingType, Color> _iconColors = {
+    .privacySetting: Color(0xFF007AFF),
+    .recommendSetting: Color(0xFFFF9500),
+    .videoSetting: Color(0xFFFF2D55),
+    .playSetting: Color(0xFF5856D6),
+    .dmSetting: Color(0xFF32ADE6),
+    .replySetting: Color(0xFF34C759),
+    .dynSetting: Color(0xFFAF52DE),
+    .styleSetting: Color(0xFF00A6A6),
+    .extraSetting: Color(0xFF8E8E93),
+    .webdavSetting: Color(0xFF007AFF),
+    .about: Color(0xFF8E8E93),
+  };
+
   Widget _buildList() {
-    final titleStyle = theme.textTheme.titleMedium!;
+    final grouped = useIosGlass;
+    Text title(String text) => Builder(
+      // 分组内的标题字重由外层 Theme 决定
+      builder: (context) => Text(text, style: Theme.of(context).textTheme.titleMedium),
+    );
     final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
     );
+    Widget leading(Icon icon, Color color) =>
+        grouped ? SettingIcon(icon: icon.icon!, color: color) : icon;
+    Widget? chevron() => grouped
+        ? Icon(
+            Icons.chevron_right,
+            size: 22,
+            color: theme.colorScheme.outlineVariant,
+          )
+        : null;
+    Widget tile(_SettingsModel item) => ListTile(
+      tileColor: _getTileColor(item.type),
+      onTap: () => _toPage(item.type),
+      leading: leading(item.icon, _iconColors[item.type]!),
+      title: title(item.type.title),
+      subtitle: item.subtitle == null
+          ? null
+          : Text(
+              item.subtitle!,
+              style: subTitleStyle,
+              maxLines: grouped ? 1 : null,
+              overflow: grouped ? .ellipsis : null,
+            ),
+      trailing: chevron(),
+    );
+    Widget section(List<Widget> children) =>
+        GroupedSection(indent: 62, children: children);
     return CustomScrollView(
       slivers: [
         SliverList.list(
           children: [
             _buildSearchItem(theme),
-            ..._items
-                .take(_items.length - 1)
-                .map(
-                  (item) => ListTile(
-                    tileColor: _getTileColor(item.type),
-                    onTap: () => _toPage(item.type),
-                    leading: item.icon,
-                    title: Text(item.type.title, style: titleStyle),
-                    subtitle: item.subtitle == null
-                        ? null
-                        : Text(item.subtitle!, style: subTitleStyle),
-                  ),
-                ),
-            ListTile(
-              onTap: () => LoginPageController.switchAccountDialog(context),
-              leading: const Icon(Icons.switch_account_outlined),
-              title: Text('切换账号', style: titleStyle),
-            ),
+            if (grouped) const SizedBox(height: 8),
+            section([tile(_items.first)]),
+            section(_items.sublist(1, 7).map(tile).toList()),
+            section(_items.sublist(7, _items.length - 1).map(tile).toList()),
             Obx(
-              () => _noAccount.value
-                  ? const SizedBox.shrink()
-                  : ListTile(
-                      leading: const Icon(Icons.logout_outlined),
-                      onTap: () => _logoutDialog(context),
-                      title: Text('退出登录', style: titleStyle),
+              () => section([
+                ListTile(
+                  onTap: () => LoginPageController.switchAccountDialog(context),
+                  leading: leading(
+                    const Icon(Icons.switch_account_outlined),
+                    const Color(0xFF34C759),
+                  ),
+                  title: title('切换账号'),
+                ),
+                if (!_noAccount.value)
+                  ListTile(
+                    leading: leading(
+                      const Icon(Icons.logout_outlined),
+                      const Color(0xFFFF3B30),
                     ),
+                    onTap: () => _logoutDialog(context),
+                    title: title('退出登录'),
+                  ),
+              ]),
             ),
-            ListTile(
-              tileColor: _getTileColor(_items.last.type),
-              onTap: () => _toPage(_items.last.type),
-              leading: _items.last.icon,
-              title: Text(_items.last.type.title, style: titleStyle),
-            ),
+            section([tile(_items.last)]),
           ],
         ),
         const ViewSliverSafeArea.bottom(),

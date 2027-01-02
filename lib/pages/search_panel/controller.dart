@@ -1,4 +1,5 @@
 import 'dart:async' show StreamSubscription, Timer;
+import 'dart:math' show max;
 
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/search.dart';
@@ -9,6 +10,7 @@ import 'package:PiliPlus/models/common/search/video_search_type.dart';
 import 'package:PiliPlus/models/search/result.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
 import 'package:PiliPlus/pages/search_result/controller.dart';
+import 'package:PiliPlus/services/clash_service.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -102,7 +104,37 @@ class SearchPanelController<R extends SearchNumData<T>, T>
   }
 
   @override
-  Future<LoadingState<R>> customGetData() => SearchHttp.searchByType<R>(
+  Future<LoadingState<R>> customGetData() =>
+      ClashService.enabled &&
+          (searchType_ == .media_bangumi || searchType_ == .media_ft)
+      ? _searchAllRegions()
+      : _search();
+
+  final _seenSeasons = <int>{};
+
+  /// 直连结果之外，再合并香港、台湾节点搜到的番剧
+  Future<LoadingState<R>> _searchAllRegions() async {
+    final direct = await _search();
+    final extra = await ClashService.inRegions(_search);
+    if (extra.isEmpty) return direct;
+    if (page == 1) _seenSeasons.clear();
+    final all = <SearchPgcData>[
+      if (direct case Success(:final response)) response as SearchPgcData,
+      for (final response in extra) response as SearchPgcData,
+    ];
+    var total = 0;
+    final list = <SearchPgcItemModel>[];
+    for (final data in all) {
+      total = max(total, data.numResults ?? 0);
+      for (final item in data.list ?? const <SearchPgcItemModel>[]) {
+        final id = item.seasonId;
+        if (id == null || _seenSeasons.add(id)) list.add(item);
+      }
+    }
+    return Success(SearchPgcData(numResults: total, list: list) as R);
+  }
+
+  Future<LoadingState<R>> _search() => SearchHttp.searchByType<R>(
     searchType: searchType_,
     keyword: keyword,
     page: page,

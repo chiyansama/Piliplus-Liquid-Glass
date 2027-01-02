@@ -47,7 +47,11 @@ abstract final class ClashService {
 
   static List<String>? _names;
   static String? _lastGood;
+  static Map<String, int>? _delays;
   static Dio? _dio;
+
+  /// 节点选择是全局的，代理请求必须排队
+  static Future<void> _queue = Future.value();
 
   static Future<Map<String, dynamic>> _call(String method, String arg) async {
     final reply = await _channel.invokeMethod<String>(method, arg);
@@ -85,6 +89,7 @@ abstract final class ClashService {
       await GStorage.localCache.put('clashUrl', link);
       await GStorage.localCache.put('clashSub', text);
       _lastGood = null;
+      _delays = null;
       return names.length;
     } finally {
       client.close(force: true);
@@ -104,7 +109,7 @@ abstract final class ClashService {
       'test',
       jsonEncode({'url': _testUrl, 'timeout': 5000, 'names': targets}),
     );
-    return Map<String, int>.from(data['delays']);
+    return _delays = Map<String, int>.from(data['delays']);
   }
 
   /// 按延迟排序，但让港、台、澳轮流出现：有些番只限其中一个地区
@@ -147,8 +152,42 @@ abstract final class ClashService {
     String name,
     Future<LoadingState<T>> Function() request,
   ) async {
-    await _use(name);
-    return runZoned(request, zoneValues: {zoneKey: _dio});
+    final previous = _queue;
+    final done = Completer<void>();
+    _queue = done.future;
+    await previous;
+    try {
+      await _use(name);
+      return await runZoned(request, zoneValues: {zoneKey: _dio});
+    } finally {
+      done.complete();
+    }
+  }
+
+  /// 分别用香港、台湾节点再请求一次，返回成功的结果（番剧搜索合并用）
+  static Future<List<T>> inRegions<T>(
+    Future<LoadingState<T>> Function() request,
+  ) async {
+    final results = <T>[];
+    if (!enabled) return results;
+    try {
+      final delays = _delays ?? await testNodes();
+      final sorted = delays.keys.toList()
+        ..sort((a, b) => delays[a]!.compareTo(delays[b]!));
+      for (final region in _regions.take(2)) {
+        for (final name in sorted.where(region.hasMatch).take(2)) {
+          if (await _via(name, request) case Success(:final response)) {
+            results.add(response);
+            break;
+          }
+        }
+      }
+      // 一个都没通，下次重新测速
+      if (results.isEmpty) _delays = null;
+    } catch (e) {
+      SmartDialog.showToast('内置代理：$e');
+    }
+    return results;
   }
 
   /// 先直连；像是地区限制时，用实际请求挨个验证节点能不能解锁
