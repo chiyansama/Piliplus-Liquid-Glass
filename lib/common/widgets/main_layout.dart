@@ -28,7 +28,11 @@ class MainLayout
     required this.sideBar,
     required this.bottomNav,
     required this.body,
+    this.sideBarAtEnd = false,
   });
+
+  /// 侧边栏放在右侧（iOS 仿 iPhone Duo）
+  final bool sideBarAtEnd;
 
   final Widget? sideBar;
   final Widget? bottomNav;
@@ -48,7 +52,12 @@ class MainLayout
   SlottedContainerRenderObjectMixin<MainType, RenderBox> createRenderObject(
     BuildContext context,
   ) {
-    return _RenderMainLayout();
+    return _RenderMainLayout()..sideBarAtEnd = sideBarAtEnd;
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderMainLayout).sideBarAtEnd = sideBarAtEnd;
   }
 }
 
@@ -59,6 +68,13 @@ class _RenderMainLayout extends RenderBox
   RenderBox? get sideBar => childForSlot(.sideBar);
   RenderBox? get bottomNav => childForSlot(.bottomNav);
   RenderBox get body => childForSlot(.body)!;
+
+  bool _sideBarAtEnd = false;
+  set sideBarAtEnd(bool value) {
+    if (_sideBarAtEnd == value) return;
+    _sideBarAtEnd = value;
+    markNeedsLayout();
+  }
 
   @override
   Iterable<MainType> get slots => MainType.values;
@@ -77,9 +93,14 @@ class _RenderMainLayout extends RenderBox
         sideBar,
         BoxConstraints.tightFor(height: constraints.maxHeight),
       ).width;
-      setOffset(sideBar, .zero);
+      setOffset(
+        sideBar,
+        _sideBarAtEnd
+            ? Offset(constraints.maxWidth - sideBarWidth, 0)
+            : .zero,
+      );
 
-      bodyOffset = Offset(sideBarWidth, 0);
+      bodyOffset = _sideBarAtEnd ? .zero : Offset(sideBarWidth, 0);
       bodyConstraints = BoxConstraints.tightFor(
         width: constraints.maxWidth - sideBarWidth,
         height: constraints.maxHeight,

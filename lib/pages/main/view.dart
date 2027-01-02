@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
+import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
@@ -259,6 +260,64 @@ class _MainAppState extends PopScopeState<MainApp>
     return bottomNav;
   }
 
+  /// iPhone Duo 式：靠右的悬浮玻璃栏，上面是头像和操作，下面是标签页
+  Widget _duoSideBar() {
+    return SizedBox(
+      width: GlassVerticalCapsule.width + 20 + _padding.right,
+      child: Padding(
+        padding: .only(
+          top: _padding.top + 12,
+          bottom: _padding.bottom + 8,
+          left: 10,
+          right: 10 + _padding.right,
+        ),
+        child: Column(
+          children: [
+            userAvatar(
+              colorScheme: _colorScheme,
+              mainController: _mainController,
+            ),
+            const SizedBox(height: 10),
+            GlassVerticalCapsule(
+              child: Padding(
+                padding: const .symmetric(vertical: 4),
+                child: Column(
+                  children: [msgBadge(_mainController), _searchButton()],
+                ),
+              ),
+            ),
+            const Spacer(),
+            if (_mainController.navigationBars.length > 1)
+              Obx(
+                () => GlassVerticalTabs(
+                  selectedIndex: _mainController.selectedIndex.value,
+                  onSelected: _mainController.setIndex,
+                  items: _mainController.navigationBars
+                      .map(
+                        (e) => (
+                          label: e.label,
+                          icon: _buildIcon(type: e),
+                          selectedIcon: _buildIcon(type: e, selected: true),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _searchButton() => IconButton(
+    tooltip: '搜索',
+    icon: const Icon(
+      Icons.search_outlined,
+      semanticLabel: '搜索',
+    ),
+    onPressed: () => Get.toNamed('/search'),
+  );
+
   Widget _sideBar() {
     if (_mainController.navigationBars.length > 1) {
       if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
@@ -370,6 +429,16 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
       padding = _padding.copyWith(bottom: 0);
+    } else if (useIosGlass) {
+      sideBar = _duoSideBar();
+      padding = .only(top: _padding.top, left: _padding.left);
+      // 两侧安全区已经处理过，页面内不再重复留白
+      child = MediaQuery.removePadding(
+        context: context,
+        removeLeft: true,
+        removeRight: true,
+        child: child,
+      );
     } else {
       sideBar = DecoratedBox(
         decoration: BoxDecoration(
@@ -387,6 +456,7 @@ class _MainAppState extends PopScopeState<MainApp>
     child = Material(
       child: MainLayout(
         sideBar: sideBar,
+        sideBarAtEnd: useIosGlass,
         bottomNav: bottomNav,
         body: Padding(padding: padding, child: child),
       ),
@@ -434,14 +504,7 @@ class _MainAppState extends PopScopeState<MainApp>
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),
         const SizedBox(height: 8),
         msgBadge(_mainController),
-        IconButton(
-          tooltip: '搜索',
-          icon: const Icon(
-            Icons.search_outlined,
-            semanticLabel: '搜索',
-          ),
-          onPressed: () => Get.toNamed('/search'),
-        ),
+        _searchButton(),
       ],
     );
   }

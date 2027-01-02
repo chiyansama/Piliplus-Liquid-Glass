@@ -181,6 +181,123 @@ class GlassAvatarPlate extends StatelessWidget {
   }
 }
 
+/// 竖向玻璃胶囊（iPhone Duo 式侧边栏的底板）
+class GlassVerticalCapsule extends StatelessWidget {
+  const GlassVerticalCapsule({super.key, required this.child});
+
+  static const double width = 56;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = ColorScheme.of(context);
+    final shape = StadiumBorder(
+      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+    );
+    return SizedBox(
+      width: width,
+      child: ClipPath(
+        clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+        child: LiquidGlass(
+          blur: 3,
+          topRadius: width / 2,
+          bottomRadius: width / 2,
+          child: Material(
+            color: scheme.onSurface.withValues(alpha: 0.05),
+            shape: shape,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 胶囊里的竖向标签页：只显示图标，选中底块上下滑动
+class GlassVerticalTabs extends StatelessWidget {
+  const GlassVerticalTabs({
+    super.key,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.items,
+  });
+
+  static const double _extent = 52;
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<({String label, Widget icon, Widget selectedIcon})> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = ColorScheme.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return GlassVerticalCapsule(
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: SizedBox(
+          height: _extent * items.length,
+          child: Stack(
+            children: [
+              AnimatedPositioned(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                top: _extent * selectedIndex,
+                left: 0,
+                right: 0,
+                height: _extent,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: const StadiumBorder(),
+                    color: scheme.onSurface.withValues(alpha: 0.09),
+                  ),
+                ),
+              ),
+              Column(
+                children: [
+                  for (final (index, item) in items.indexed)
+                    Semantics(
+                      button: true,
+                      selected: index == selectedIndex,
+                      label: item.label,
+                      child: _PressScale(
+                        scale: 0.9,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onSelected(index),
+                          child: SizedBox(
+                            height: _extent,
+                            width: double.infinity,
+                            child: Center(
+                              child: IconTheme.merge(
+                                data: IconThemeData(
+                                  size: 25,
+                                  color: index == selectedIndex
+                                      ? scheme.primary
+                                      : scheme.onSurfaceVariant,
+                                ),
+                                child: index == selectedIndex
+                                    ? item.selectedIcon
+                                    : item.icon,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 按下立即缩小、松手回弹。只监听指针，不参与手势竞争；
 /// 系统打开「减弱动态效果」时不缩放
 class _PressScale extends StatefulWidget {
