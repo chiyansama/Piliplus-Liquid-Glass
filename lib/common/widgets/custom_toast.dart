@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/widgets/glass_panel.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:material_ui/material_ui.dart';
 
 class CustomToast extends StatelessWidget {
@@ -61,10 +62,13 @@ class LoadingWidget extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           //loading animation
-          CircularProgressIndicator(
-            strokeWidth: 3,
-            valueColor: AlwaysStoppedAnimation(onSurfaceVariant),
-          ),
+          if (useIosGlass)
+            CupertinoActivityIndicator(radius: 15, color: onSurfaceVariant)
+          else
+            CircularProgressIndicator(
+              strokeWidth: 3,
+              valueColor: AlwaysStoppedAnimation(onSurfaceVariant),
+            ),
           //msg
           Text(msg, style: TextStyle(color: onSurfaceVariant)),
         ],

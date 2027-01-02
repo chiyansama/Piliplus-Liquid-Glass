@@ -5,6 +5,7 @@
 // ignore_for_file: prefer_initializing_formals
 
 import 'dart:async' show Completer;
+import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/refresh_layout.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart';
@@ -12,6 +13,7 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show BouncingScrollPhysicsExt;
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 import 'package:piliplus_share/refresh_scroll_physics_mixin.dart';
@@ -527,7 +529,22 @@ class RefreshIndicatorState extends State<RefreshIndicator>
               position: _positionFactor,
               child: AnimatedBuilder(
                 animation: _positionController,
-                builder: (context, child) => RefreshProgressIndicator(
+                builder: (context, child) => Platform.isIOS
+                    // iOS：下拉时辐条逐根出现，刷新时转动，不带圆形底板
+                    ? SizedBox.square(
+                        dimension: 40,
+                        child: showIndeterminateIndicator
+                            ? const CupertinoActivityIndicator(radius: 13)
+                            : CupertinoActivityIndicator.partiallyRevealed(
+                                radius: 13,
+                                progress: clampDouble(
+                                  _value.value / 0.75,
+                                  0,
+                                  1,
+                                ),
+                              ),
+                      )
+                    : RefreshProgressIndicator(
                   value: showIndeterminateIndicator ? null : _value.value,
                   valueColor: _valueColor,
                   backgroundColor: widget.backgroundColor,

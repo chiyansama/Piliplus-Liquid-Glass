@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:material_ui/material_ui.dart';
 
 class M3ELoadingIndicator extends StatelessWidget {
@@ -5,6 +6,13 @@ class M3ELoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // iOS 用系统样式的菊花，不用 MD3 的变形图标
+    if (Theme.of(context).platform == .iOS) {
+      return const SizedBox.square(
+        dimension: 60,
+        child: Center(child: CupertinoActivityIndicator(radius: 14)),
+      );
+    }
     return LoadingIndicator(
       polygons: _indeterminatePolygons,
       color: ColorScheme.of(context).secondaryFixedDim,

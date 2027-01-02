@@ -76,8 +76,12 @@ abstract final class ThemeUtils {
         : null;
 
     TextTheme? textTheme;
-    if (fontWeight != .normal) {
-      final textStyle = TextStyle(fontWeight: fontWeight);
+    // iOS 的中文排版不加字距；MD3 默认的正字距看起来很“安卓”
+    if (fontWeight != .normal || Platform.isIOS) {
+      final textStyle = TextStyle(
+        fontWeight: fontWeight == .normal ? null : fontWeight,
+        letterSpacing: Platform.isIOS ? 0 : null,
+      );
       textTheme = TextTheme(
         displayLarge: textStyle,
         displayMedium: textStyle,
@@ -126,8 +130,8 @@ abstract final class ThemeUtils {
         scrolledUnderElevation: 0,
         backgroundColor: colorScheme.surface,
         titleTextStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: fontWeight,
+          fontSize: isIOS ? 17 : 16,
+          fontWeight: isIOS && fontWeight == .normal ? .w600 : fontWeight,
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
@@ -162,8 +166,20 @@ abstract final class ThemeUtils {
             : null,
         surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
       ),
+      // iOS 细分隔线
+      dividerTheme: isIOS
+          ? DividerThemeData(
+              thickness: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+            )
+          : null,
       cardTheme: CardThemeData(
-        elevation: 1,
+        shape: isIOS
+            ? const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+              )
+            : null,
+        elevation: isIOS ? 0 : 1,
         margin: EdgeInsets.zero,
         shadowColor: Colors.transparent,
         surfaceTintColor: isDark ? colorScheme.onSurfaceVariant : null,
@@ -178,8 +194,8 @@ abstract final class ThemeUtils {
           : const ProgressIndicatorThemeData(year2023: false),
       dialogTheme: DialogThemeData(
         titleTextStyle: TextStyle(
-          fontSize: 18,
-          fontWeight: fontWeight,
+          fontSize: isIOS ? 17 : 18,
+          fontWeight: isIOS && fontWeight == .normal ? .w600 : fontWeight,
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,

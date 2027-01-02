@@ -1,6 +1,7 @@
 import 'dart:async' show StreamSubscription;
 
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:get/get_rx/src/rx_types/rx_types.dart' show RxBool;
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +69,17 @@ class _RefreshIndicatorState extends State<RefreshIndicator_>
   Widget build(BuildContext context) {
     if (!widget.isRefreshing.value) {
       return const SizedBox.shrink();
+    }
+    if (Theme.of(context).platform == .iOS) {
+      return ScaleTransition(
+        scale: _scaleController,
+        child: const Center(
+          child: SizedBox.square(
+            dimension: 40,
+            child: CupertinoActivityIndicator(radius: 13),
+          ),
+        ),
+      );
     }
     return ScaleTransition(
       scale: _scaleController,
