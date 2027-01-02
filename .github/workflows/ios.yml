@@ -34,6 +34,9 @@ jobs:
         shell: pwsh
         run: lib/scripts/patch.ps1 iOS
 
+      - name: Apple icons
+        run: python3 tool/apple_icons.py
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:

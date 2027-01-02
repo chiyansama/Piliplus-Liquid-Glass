@@ -114,11 +114,14 @@ class _SettingPageState extends State<SettingPage> {
     final background = groupedBackground(context);
     return SimpleScaffold(
       backgroundColor: background,
-      appBar: AppBar(
-        title: _isPortrait ? const Text('设置') : Text(_type.title),
-        backgroundColor: background,
-        centerTitle: background == null ? null : true,
-      ),
+      // iOS 竖屏用列表里的大标题
+      appBar: background != null && _isPortrait
+          ? null
+          : AppBar(
+              title: _isPortrait ? const Text('设置') : Text(_type.title),
+              backgroundColor: background,
+              centerTitle: background == null ? null : true,
+            ),
       body: ViewSafeArea.horizontal(
         child: SettingLayout(
           left: _buildList(),
@@ -215,6 +218,7 @@ class _SettingPageState extends State<SettingPage> {
         GroupedSection(indent: 62, children: children);
     return CustomScrollView(
       slivers: [
+        if (grouped && _isPortrait) const SliverLargeTitle(title: '设置'),
         SliverList.list(
           children: [
             _buildSearchItem(theme),

@@ -137,3 +137,129 @@ class SettingIcon extends StatelessWidget {
     );
   }
 }
+
+/// iOS 大标题：展开时靠左大字，上滑后收成居中的小标题
+class SliverLargeTitle extends StatelessWidget {
+  const SliverLargeTitle({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: _LargeTitleDelegate(
+        title: title,
+        topPadding: MediaQuery.viewPaddingOf(context).top,
+        canPop: Navigator.canPop(context),
+        background:
+            groupedBackground(context) ?? ColorScheme.of(context).surface,
+        color: ColorScheme.of(context).onSurface,
+      ),
+    );
+  }
+}
+
+class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
+  const _LargeTitleDelegate({
+    required this.title,
+    required this.topPadding,
+    required this.canPop,
+    required this.background,
+    required this.color,
+  });
+
+  static const _barHeight = 44.0;
+  static const _largeHeight = 52.0;
+
+  final String title;
+  final double topPadding;
+  final bool canPop;
+  final Color background;
+  final Color color;
+
+  @override
+  double get minExtent => topPadding + _barHeight;
+
+  @override
+  double get maxExtent => minExtent + _largeHeight;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final collapsed = shrinkOffset > _largeHeight * 0.6;
+    return ColoredBox(
+      color: background,
+      child: ClipRect(
+        child: Stack(
+          children: [
+            // 大标题跟着内容往上走，被顶栏盖住
+            Positioned(
+              left: 20,
+              right: 20,
+              top: minExtent - shrinkOffset,
+              height: _largeHeight,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 34,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: minExtent,
+              child: ColoredBox(
+                color: background,
+                child: Padding(
+                  padding: EdgeInsets.only(top: topPadding),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (canPop)
+                        const Positioned(left: 4, child: BackButton()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 56),
+                        child: AnimatedOpacity(
+                          opacity: collapsed ? 1 : 0,
+                          duration: const Duration(milliseconds: 180),
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: color,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_LargeTitleDelegate oldDelegate) =>
+      title != oldDelegate.title ||
+      topPadding != oldDelegate.topPadding ||
+      canPop != oldDelegate.canPop ||
+      background != oldDelegate.background ||
+      color != oldDelegate.color;
+}

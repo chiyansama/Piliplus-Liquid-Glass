@@ -152,3 +152,5 @@ dist
 test*
 !/test/
 !/test/**
+
+.apple_icons_files

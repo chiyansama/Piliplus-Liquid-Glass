@@ -46,7 +46,8 @@ class _CommonSettingState extends State<CommonSetting> {
     final background = groupedBackground(context);
     return SimpleScaffold(
       backgroundColor: background,
-      appBar: showAppBar
+      // iOS 用大标题，放在滚动内容里
+      appBar: showAppBar && background == null
           ? AppBar(
               title: Text(widget.settingType.title),
               backgroundColor: background,
@@ -56,6 +57,8 @@ class _CommonSettingState extends State<CommonSetting> {
       body: CustomScrollView(
         key: ValueKey(widget.settingType),
         slivers: [
+          if (showAppBar && background != null)
+            SliverLargeTitle(title: widget.settingType.title),
           ViewSliverSafeArea.bottom(
             left: showAppBar,
             right: showAppBar,

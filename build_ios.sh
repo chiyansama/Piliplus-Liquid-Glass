@@ -31,6 +31,7 @@ flutter --version
 
 pwsh lib/scripts/build.ps1
 pwsh lib/scripts/patch.ps1 iOS
+python3 tool/apple_icons.py
 bash third_party/pili_clash/build.sh
 flutter build ios --release --no-codesign --dart-define-from-file=pili_release.json --no-pub
 open ios/Runner.xcworkspace

@@ -76,6 +76,8 @@ dependencies:
   cookie_jar: ^4.0.8
   crypto: ^3.0.6
   cupertino_ui: ^1.0.0
+  # CupertinoIcons 的字体，tool/apple_icons.py 构建时会用到
+  cupertino_icons: ^1.0.8
   device_info_plus: ^13.1.0
   dio: ^5.9.1
   dio_http2_adapter: ^2.7.1

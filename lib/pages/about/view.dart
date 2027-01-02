@@ -93,7 +93,7 @@ class _AboutPageState extends State<AboutPage> {
     final showAppBar = widget.showAppBar;
     return SimpleScaffold(
       backgroundColor: groupedBackground(context),
-      appBar: showAppBar
+      appBar: showAppBar && !useIosGlass
           ? AppBar(
               title: const Text('关于'),
               backgroundColor: groupedBackground(context),
@@ -101,6 +101,7 @@ class _AboutPageState extends State<AboutPage> {
           : null,
       body: CustomScrollView(
         slivers: [
+          if (showAppBar && useIosGlass) const SliverLargeTitle(title: '关于'),
           ViewSliverSafeArea.bottom(
             left: widget.showAppBar,
             right: widget.showAppBar,

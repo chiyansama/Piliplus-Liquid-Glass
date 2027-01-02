@@ -52,14 +52,16 @@ class _ClashSettingPageState extends State<ClashSettingPage> {
     final background = groupedBackground(context);
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
-        title: const Text('港澳台解锁'),
-        backgroundColor: background,
-        centerTitle: background == null ? null : true,
-      ),
-      body: ListView(
-        padding: .only(bottom: MediaQuery.viewPaddingOf(context).bottom + 20),
-        children: [
+      appBar: background == null ? AppBar(title: const Text('港澳台解锁')) : null,
+      body: CustomScrollView(
+        slivers: [
+          if (background != null) const SliverLargeTitle(title: '港澳台解锁'),
+          SliverPadding(
+            padding: .only(
+              bottom: MediaQuery.viewPaddingOf(context).bottom + 20,
+            ),
+            sliver: SliverList.list(
+              children: [
           const SizedBox(height: 12),
           GroupedSection(
             children: [
@@ -107,6 +109,9 @@ class _ClashSettingPageState extends State<ClashSettingPage> {
             child: Text(
               '订阅只保存在本机。使用代理观看地区限定内容可能违反 B 站规则，并有账号风控风险。',
               style: TextStyle(color: ColorScheme.of(context).outline),
+            ),
+          ),
+              ],
             ),
           ),
         ],
