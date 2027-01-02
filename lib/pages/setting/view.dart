@@ -183,7 +183,7 @@ class _SettingPageState extends State<SettingPage> {
 
   Widget _buildList() {
     final grouped = useIosGlass;
-    Text title(String text) => Builder(
+    Widget title(String text) => Builder(
       // 分组内的标题字重由外层 Theme 决定
       builder: (context) => Text(text, style: Theme.of(context).textTheme.titleMedium),
     );

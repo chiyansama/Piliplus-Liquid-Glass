@@ -185,7 +185,7 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => minExtent + _largeHeight;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps, {double? childExtent}) {
     final collapsed = shrinkOffset > _largeHeight * 0.6;
     return ColoredBox(
       color: background,
