@@ -114,8 +114,13 @@ class SearchPanelController<R extends SearchNumData<T>, T>
 
   /// 直连结果之外，再合并香港、台湾节点搜到的番剧
   Future<LoadingState<R>> _searchAllRegions() async {
-    final direct = await _search();
-    final extra = await ClashService.inRegions(_search);
+    // 直连和代理同时发；代理慢的话不让整个搜索一直干等
+    final directFuture = _search();
+    final extra = await ClashService.inRegions(_search).timeout(
+      const Duration(seconds: 8),
+      onTimeout: () => [],
+    );
+    final direct = await directFuture;
     if (extra.isEmpty) return direct;
     if (page == 1) _seenSeasons.clear();
     final all = <SearchPgcData>[

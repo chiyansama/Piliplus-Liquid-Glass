@@ -107,7 +107,7 @@ abstract final class ClashService {
     }
     final data = await _call(
       'test',
-      jsonEncode({'url': _testUrl, 'timeout': 5000, 'names': targets}),
+      jsonEncode({'url': _testUrl, 'timeout': 3000, 'names': targets}),
     );
     return _delays = Map<String, int>.from(data['delays']);
   }
@@ -206,7 +206,7 @@ abstract final class ClashService {
         if (result is Success<T>) return result;
       }
       SmartDialog.showToast('正在测试港澳台节点…');
-      for (final name in _ordered(await testNodes())) {
+      for (final name in _ordered(_delays ?? await testNodes())) {
         final result = await _via(name, request);
         if (result is Success<T>) {
           _lastGood = name;
@@ -214,7 +214,9 @@ abstract final class ClashService {
           return result;
         }
       }
+      // 下次重新测速
       _lastGood = null;
+      _delays = null;
       SmartDialog.showToast('试过的节点都无法解锁');
     } catch (e) {
       SmartDialog.showToast('内置代理：$e');

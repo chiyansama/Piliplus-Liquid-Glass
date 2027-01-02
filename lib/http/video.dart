@@ -322,10 +322,21 @@ abstract final class VideoHttp {
               );
             } else {
               final reason = result['not_playable_reason'];
-              if (reason != null) {
+              // 地区限制时接口仍返回 code 0，只在 plugins 里带一个拦截面板。
+              // 文案要含“地区”，内置代理靠它触发换节点
+              final areaLimited =
+                  (result['plugins'] as List?)?.any(
+                    (e) =>
+                        e['name'] == 'AreaLimitPanel' &&
+                        e['config']?['is_block'] == true,
+                  ) ??
+                  false;
+              if (areaLimited) {
+                return const Error('抱歉，你所在的地区无法观看此内容');
+              } else if (reason != null) {
                 return Error(_parseVideoErr(reason['code'], reason['message']));
               } else {
-                return Error(result.toString());
+                return Error('暂时无法播放（${result['play_video_type']}）');
               }
             }
 

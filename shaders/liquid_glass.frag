@@ -24,6 +24,22 @@ vec4 sampleAt(vec2 p, vec2 origin) {
   return texture(uTexture, uv);
 }
 
+vec3 adapt(vec3 color, float alpha) {
+  // 提高饱和度，避免发灰
+  float gray = dot(color, vec3(0.299, 0.587, 0.114));
+  color = mix(vec3(gray), color, 1.35);
+
+  // 仿 iOS：不靠厚白底，只压缩背景的明暗范围。亮度挪到可读区间，颜色保留
+  float lum = dot(color, vec3(0.299, 0.587, 0.114));
+  if (uTone > 0.0) {
+    float target = uTone * alpha + (1.0 - uTone) * lum;
+    return vec3(target) + (color - vec3(lum)) * 0.8;
+  } else if (uTone < 0.0) {
+    return color * -uTone;
+  }
+  return color;
+}
+
 void main() {
   // 输入比玻璃大时是整屏坐标，否则是玻璃自身坐标
   vec2 origin = vec2(0.0);
@@ -38,6 +54,15 @@ void main() {
   // 圆角矩形的有向距离和法线
   vec2 q = abs(c) - (halfSize - radius);
   float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+  float bezel = min(22.0 * uDpr, min(halfSize.x, halfSize.y));
+
+  // 大面板的绝大部分像素在折射带以内：只需采样一次，不用算色散和高光
+  if (dist < -max(bezel, 4.0 * uDpr)) {
+    vec4 s = sampleAt(p - c * 0.015, origin);
+    fragColor = vec4(clamp(adapt(s.rgb, s.a), 0.0, s.a), s.a);
+    return;
+  }
+
   vec2 n;
   if (q.x > 0.0 && q.y > 0.0) {
     n = normalize(q);
@@ -49,7 +74,6 @@ void main() {
   n *= vec2(c.x < 0.0 ? -1.0 : 1.0, c.y < 0.0 ? -1.0 : 1.0);
 
   // 折射：越靠边弯得越厉害，中心只有很轻的放大
-  float bezel = min(22.0 * uDpr, min(halfSize.x, halfSize.y));
   float t = clamp(1.0 + dist / bezel, 0.0, 1.0);
   float bend = t * t * t;
   vec2 offset = -n * bend * bezel * 0.9 - c * 0.015;
@@ -63,18 +87,7 @@ void main() {
   color.g = sampleAt(p + offset, origin).g;
   color.b = sampleAt(p + offset * (1.0 - spread), origin).b;
 
-  // 提高饱和度，避免发灰
-  float gray = dot(color, vec3(0.299, 0.587, 0.114));
-  color = mix(vec3(gray), color, 1.35);
-
-  // 仿 iOS：不靠厚白底，只压缩背景的明暗范围。亮度挪到可读区间，颜色保留
-  float lum = dot(color, vec3(0.299, 0.587, 0.114));
-  if (uTone > 0.0) {
-    float target = uTone * alpha + (1.0 - uTone) * lum;
-    color = vec3(target) + (color - vec3(lum)) * 0.8;
-  } else if (uTone < 0.0) {
-    color *= -uTone;
-  }
+  color = adapt(color, alpha);
 
   // 高光：左上强、右下弱，不做整圈白边
   float ang = atan(n.y, n.x);

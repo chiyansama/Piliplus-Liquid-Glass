@@ -49,7 +49,7 @@ class GroupedRow extends StatelessWidget {
       padding: const .symmetric(horizontal: 16),
       child: Material(
         color: _cellColor(theme.colorScheme),
-        clipBehavior: .antiAlias,
+        clipBehavior: first || last ? .antiAlias : .none,
         shape: RoundedSuperellipseBorder(
           borderRadius: BorderRadius.vertical(
             top: first ? radius : .zero,

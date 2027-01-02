@@ -175,8 +175,9 @@ abstract final class ThemeUtils {
           : null,
       cardTheme: CardThemeData(
         shape: isIOS
-            ? const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+            // 信息流里卡片很多，用普通圆角裁剪，开销更低
+            ? const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)),
               )
             : null,
         elevation: isIOS ? 0 : 1,
