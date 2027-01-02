@@ -1,4 +1,7 @@
+import 'package:PiliPlus/common/widgets/native_glass_tab_bar.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/rendering.dart' show PlatformViewHitTestBehavior;
+import 'package:flutter/services.dart' show StandardMessageCodec;
 import 'package:material_ui/material_ui.dart';
 // 由 lib/scripts/material/liquid_glass_widget.patch 添加
 // ignore: implementation_imports
@@ -192,19 +195,41 @@ class GlassVerticalCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = ColorScheme.of(context);
+    // iOS 26 起用系统的通透玻璃（和底栏同一种材质），折射和高光都由系统绘制
+    if (NativeGlassTabBar.isSupported) {
+      final dark = scheme.brightness == Brightness.dark;
+      return SizedBox(
+        width: width,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: UiKitView(
+                // 深浅色变化时重建原生视图
+                key: ValueKey(dark),
+                viewType: 'piliplus/glass_capsule',
+                hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+                creationParams: {'dark': dark},
+                creationParamsCodec: const StandardMessageCodec(),
+              ),
+            ),
+            Material(type: MaterialType.transparency, child: child),
+          ],
+        ),
+      );
+    }
     final shape = StadiumBorder(
-      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.45)),
     );
     return SizedBox(
       width: width,
       child: ClipPath(
         clipper: const ShapeBorderClipper(shape: StadiumBorder()),
         child: LiquidGlass(
-          blur: 3,
+          blur: 2,
           topRadius: width / 2,
           bottomRadius: width / 2,
           child: Material(
-            color: scheme.onSurface.withValues(alpha: 0.05),
+            color: scheme.surface.withValues(alpha: 0.12),
             shape: shape,
             child: child,
           ),

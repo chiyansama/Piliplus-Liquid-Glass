@@ -20,6 +20,9 @@ import UIKit
       registrar.register(
         GlassTabBarFactory(messenger: registrar.messenger()), withId: "piliplus/glass_tab_bar")
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GlassCapsule") {
+      registrar.register(GlassCapsuleFactory(), withId: "piliplus/glass_capsule")
+    }
   }
 }
 
@@ -110,4 +113,38 @@ final class GlassTabBarView: NSObject, FlutterPlatformView, UITabBarDelegate {
   func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
     channel.invokeMethod("select", arguments: item.tag)
   }
+}
+
+// MARK: - 原生玻璃胶囊（侧边栏底板，内容和点击都在 Flutter 一侧）
+
+final class GlassCapsuleFactory: NSObject, FlutterPlatformViewFactory {
+  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
+    FlutterStandardMessageCodec.sharedInstance()
+  }
+
+  func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?)
+    -> FlutterPlatformView
+  {
+    GlassCapsuleView(frame: frame, dark: (args as? [String: Any])?["dark"] as? Bool ?? false)
+  }
+}
+
+final class GlassCapsuleView: NSObject, FlutterPlatformView {
+  private let effectView = UIVisualEffectView()
+
+  init(frame: CGRect, dark: Bool) {
+    super.init()
+    effectView.frame = frame
+    effectView.isUserInteractionEnabled = false
+    effectView.overrideUserInterfaceStyle = dark ? .dark : .light
+    // UIGlassEffect 需要 Xcode 26 及以上的 SDK
+    #if compiler(>=6.2)
+      if #available(iOS 26.0, *) {
+        effectView.effect = UIGlassEffect(style: .clear)
+        effectView.cornerConfiguration = .capsule()
+      }
+    #endif
+  }
+
+  func view() -> UIView { effectView }
 }
